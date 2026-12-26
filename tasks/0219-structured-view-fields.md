@@ -1,7 +1,7 @@
 ---
 id: "0219"
 title: Structured view fields for graphical clients
-status: doing
+status: review
 milestone: M24
 depends: []
 ---
@@ -22,14 +22,14 @@ Raycast does, from the view alone, without parsing flattened text.
 
 ## Acceptance
 
-- [ ] Rows carry `accessoryItems`; dates stay ISO dates, tags stay tags.
-- [ ] `detailContent` carries Markdown and metadata apart; a clickable tag runs its
+- [x] Rows carry `accessoryItems`; dates stay ISO dates, tags stay tags.
+- [x] `detailContent` carries Markdown and metadata apart; a clickable tag runs its
       `onAction` through the new `metadataAction` input.
-- [ ] Actions and dropdown options carry icons; actions carry `style`.
-- [ ] Grid rows carry `layout`; cells carry `color`, `tooltip` and `accessory`.
-- [ ] Icons carry `iconFallback`, and `{ value, tooltip }` icons are drawn.
-- [ ] A test drives a real command through `blast serve` and reads these fields.
-- [ ] `bun run verify` passes.
+- [x] Actions and dropdown options carry icons; actions carry `style`.
+- [x] Grid rows carry `layout`; cells carry `color`, `tooltip` and `accessory`.
+- [x] Icons carry `iconFallback`, and `{ value, tooltip }` icons are drawn.
+- [x] A test drives a real command through `blast serve` and reads these fields.
+- [x] `bun run verify` passes.
 
 ## Out of scope
 
@@ -39,8 +39,15 @@ Raycast does, from the view alone, without parsing flattened text.
 ## Handoff
 
 ```
-Branch/commit:
-Verify:
+Branch/commit: feat/dazzling-brahmagupta-nhx6k6 @ 287320f
+Verify: PASS (format ok, lint ok, typecheck ok, compat ok, protocol ok, mac-fixtures ok, workflow ok, test ok)
 Done:
+- `accessoryItems`, `detailContent`, grid `layout`, cell `color`/`tooltip`/`accessory`.
+- Icons on actions and dropdown options, action `style`, `iconFallback`.
+- `metadataAction` input, in the schema and the protocol parser.
+- Fixed: `{ value, tooltip }` icons lost their picture.
 Not done / risks:
+- Not reviewed by a second agent yet.
+- A string tag written exactly as `Date.toISOString()` does is taken for a date.
+- 10,000 rows with two accessories each: first view 21 -> 42 ms; moving is unchanged.
 ```
