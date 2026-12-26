@@ -23,17 +23,27 @@ export type IconOptions = {
  * a graphical client what to draw: the variant for the requested appearance,
  * with relative asset names already absolute.
  */
-export type IconView = { label: string; tint?: string; source?: IconSource; mask?: IconMask };
-
-/** The optional icon fields every view row carries, flattened under `icon*` names. */
-export function iconFields(icon: IconView | undefined): {
+export type IconView = {
+  label: string;
+  tint?: string;
+  source?: IconSource;
+  /** Drawn while `source` loads or when it cannot be loaded. */
+  fallback?: IconSource;
+  mask?: IconMask;
+};
+export type IconFields = {
   iconTint?: string;
   iconSource?: IconSource;
+  iconFallback?: IconSource;
   iconMask?: IconMask;
-} {
+};
+
+/** The optional icon fields every view row carries, flattened under `icon*` names. */
+export function iconFields(icon: IconView | undefined): IconFields {
   return {
     ...(icon?.tint ? { iconTint: icon.tint } : {}),
     ...(icon?.source ? { iconSource: icon.source } : {}),
+    ...(icon?.fallback ? { iconFallback: icon.fallback } : {}),
     ...(icon?.mask ? { iconMask: icon.mask } : {}),
   };
 }
@@ -374,21 +384,22 @@ const tintRoles: Record<string, string> = {
   yellow: "yellow",
 };
 
-function tintOf(value: unknown, appearance: IconAppearance): string | undefined {
-  if (typeof value === "string") return tintRoles[value.toLowerCase()] ?? value;
-  if (value && typeof value === "object" && !Array.isArray(value)) {
-    const dynamic = value as { dark?: unknown; light?: unknown };
-    return tintOf(
-      appearance === "dark" ? (dynamic.dark ?? dynamic.light) : (dynamic.light ?? dynamic.dark),
-      appearance,
-    );
-  }
-  return undefined;
+export function tintOf(value: unknown, appearance: IconAppearance): string | undefined {
+  const color = themed(value, appearance);
+  return typeof color === "string" ? (tintRoles[color.toLowerCase()] ?? color) : undefined;
+}
+
+/** The variant of a `{ light, dark }` pair for `appearance`; anything else as it is. */
+function themed(value: unknown, appearance: IconAppearance): unknown {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return value;
+  const { dark, light } = value as { dark?: unknown; light?: unknown };
+  return appearance === "dark" ? (dark ?? light) : (light ?? dark);
 }
 
 type ParsedIcon = {
   /** The raw icon name, image path or URL. */
   source?: string;
+  fallback?: string;
   /** A FileIcon path: the icon the OS shows for that file. */
   fileIcon?: string;
   tint?: string;
@@ -401,20 +412,19 @@ function parse(value: JsonValue | undefined, appearance: IconAppearance): Parsed
   if (typeof value === "string")
     return { source: value, ...(looksLikeImage(value) ? { image: true } : {}) };
   if (!value || typeof value !== "object" || Array.isArray(value)) return {};
-  const icon = value as Record<string, unknown>;
+  const icon = value as Record<string, JsonValue | undefined>;
+  // `{ value, tooltip }` wraps the icon of a list item.
+  if (icon.value !== undefined) return parse(icon.value, appearance);
   if (typeof icon.fileIcon === "string") return { fileIcon: icon.fileIcon, image: true };
   const tint = tintOf(icon.tintColor, appearance);
   const mask = icon.mask === "circle" || icon.mask === "roundedRectangle" ? icon.mask : undefined;
-  let source = icon.source;
-  if (source && typeof source === "object" && !Array.isArray(source)) {
-    const dynamic = source as { dark?: unknown; light?: unknown };
-    source =
-      appearance === "dark" ? (dynamic.dark ?? dynamic.light) : (dynamic.light ?? dynamic.dark);
-  }
+  const source = themed(icon.source, appearance);
+  const fallback = themed(icon.fallback, appearance);
   return {
     ...(typeof source === "string"
       ? { source, ...(looksLikeImage(source) ? { image: true } : {}) }
       : {}),
+    ...(typeof fallback === "string" ? { fallback } : {}),
     ...(tint ? { tint } : {}),
     ...(mask ? { mask } : {}),
   };
@@ -497,16 +507,18 @@ function computeIconView(
   appearance: IconAppearance,
   assetsDir: string | undefined,
 ): IconView {
-  const { source, fileIcon, tint, mask, image } = parse(value, appearance);
+  const { source, fallback, fileIcon, tint, mask, image } = parse(value, appearance);
   const drawable: IconSource | undefined =
     fileIcon !== undefined
       ? { kind: "fileIcon", path: fileIcon }
       : source === undefined
         ? undefined
         : sourceOf(source, assetsDir);
+  const drawableFallback = fallback === undefined ? undefined : sourceOf(fallback, assetsDir);
   const extras = {
     ...(tint ? { tint } : {}),
     ...(drawable ? { source: drawable } : {}),
+    ...(drawableFallback ? { fallback: drawableFallback } : {}),
     ...(mask ? { mask } : {}),
   };
   if (!source) return { label: fileIcon === undefined ? "◇" : "▣", ...extras };

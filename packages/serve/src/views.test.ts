@@ -101,6 +101,51 @@ const iconList = `
   export default () => <List><List.Item id="a" title="a" icon={{ source: "icon.png", mask: "circle" }} /></List>;
 `;
 
+const structured = `
+  import { Action, ActionPanel, Color, Icon, List } from "@raycast/api";
+  import { useState } from "react";
+  export default () => {
+    const [clicked, setClicked] = useState("nothing");
+    return <List isShowingDetail navigationTitle={"clicked " + clicked}>
+      <List.Item id="a" title="a"
+        accessories={[{ date: new Date(0) }, { tag: { value: new Date(0), color: Color.Red } }]}
+        actions={<ActionPanel><Action.Trash paths="/x" /><Action title="Drop" style={Action.Style.Destructive} onAction={() => {}} /></ActionPanel>}
+        detail={<List.Item.Detail markdown="# A" metadata={<List.Item.Detail.Metadata>
+          <List.Item.Detail.Metadata.TagList title="Tags">
+            <List.Item.Detail.Metadata.TagList.Item text="bug" icon={Icon.Bug} onAction={() => setClicked("bug")} />
+          </List.Item.Detail.Metadata.TagList>
+        </List.Item.Detail.Metadata>} />} />
+    </List>;
+  };
+`;
+
+test("a real command's accessories, metadata and actions arrive in parts, and its tags click", async () => {
+  const c = await client();
+  await c.hello([], { platform: "macOS" });
+  const extension = await viewExtension(c, structured);
+  const {
+    result: { session },
+  } = await c.request("extension.launch", { extension, command: "index" });
+  const { view } = await c.waitSessionView(session, (next) => next.rows.length > 0);
+  const epoch = "1970-01-01T00:00:00.000Z";
+  expect(view.rows[0].accessoryItems).toEqual([
+    { text: "", date: epoch },
+    { text: "", date: epoch, tag: true, color: "red" },
+  ]);
+  expect(view.actions.rows).toMatchObject([
+    { iconSource: { kind: "builtin", name: "trash-16" } },
+    { title: "Drop", style: "destructive" },
+  ]);
+  const [tags] = view.detailContent.metadata;
+  expect(view.detailContent.markdown).toBe("# A");
+  expect(tags).toMatchObject({ kind: "tagList", tags: [{ text: "bug", clickable: true }] });
+  const input = { type: "metadataAction", id: tags.tags[0].id };
+  expect((await c.request("session.input", { session, input })).ok).toBe(true);
+  await c.waitSessionView(session, (next) => next.title === "clicked bug");
+  await c.request("engine.shutdown");
+  expect(await c.exited).toBe(0);
+}, 20_000);
+
 test("hello views give every launch views and carry drawable icons", async () => {
   const c = await client();
   await c.hello([], { platform: "Linux", appearance: "dark" });

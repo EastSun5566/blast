@@ -246,7 +246,7 @@ export const EMBEDDER_PROTOCOL_SCHEMA: Schema = {
           type: { const: "move" },
           direction: { enum: ["up", "down", "left", "right"] },
         }),
-        ...["select", "focus", "toggle"].map((type) =>
+        ...["select", "focus", "toggle", "metadataAction"].map((type) =>
           envelope(["type", "id"], { type: { const: type }, id: string }),
         ),
         envelope(["type", "id", "value"], {

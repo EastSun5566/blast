@@ -34,6 +34,7 @@ export type EmbedderControllerInput =
       };
     }
   | { type: "toastAction"; index: number }
+  | { type: "metadataAction"; id: string }
   | { type: "alert"; confirm: boolean; remember?: boolean };
 /** Opt-in to the client-core view model: `session.view` events next to scenes. */
 export type EmbedderViews = {
@@ -261,7 +262,7 @@ function controllerInput(v: unknown): boolean {
         ? ["type", "id", "value"]
         : v.type === "optionMove"
           ? ["type", "delta"]
-          : ["select", "focus", "toggle"].includes(v.type as string)
+          : ["select", "focus", "toggle", "metadataAction"].includes(v.type as string)
             ? ["type", "id"]
             : v.type === "key"
               ? ["type", "key"]

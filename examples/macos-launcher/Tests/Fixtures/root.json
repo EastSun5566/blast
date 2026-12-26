@@ -8,6 +8,7 @@
     "title": "index"
   },
   "detail": "",
+  "detailContent": null,
   "dropdown": null,
   "empty": null,
   "emptyText": "No commands",

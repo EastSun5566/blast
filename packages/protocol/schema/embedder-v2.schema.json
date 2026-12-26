@@ -135,6 +135,22 @@
           "type": "object",
           "properties": {
             "type": {
+              "const": "metadataAction"
+            },
+            "id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
               "const": "setValue"
             },
             "id": {

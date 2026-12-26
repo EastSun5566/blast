@@ -4,6 +4,7 @@
 export * from "./nodes.ts";
 export * from "./view.ts";
 export * from "./grid.ts";
+export * from "./detail-view.ts";
 export * from "./dropdown.ts";
 export * from "./form-view.ts";
 export * from "./pagination.ts";

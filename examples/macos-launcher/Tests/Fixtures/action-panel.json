@@ -12,6 +12,11 @@
         "title": "Labels"
       },
       {
+        "iconLabel": "⌕",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "finder-16"
+        },
         "id": "5",
         "kind": "action",
         "selected": false,
@@ -19,6 +24,11 @@
         "title": "Open Target"
       },
       {
+        "iconLabel": "↑",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "upload-16"
+        },
         "id": "6",
         "kind": "action",
         "selected": false,
@@ -26,6 +36,11 @@
         "title": "Open With"
       },
       {
+        "iconLabel": "⌕",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "finder-16"
+        },
         "id": "7",
         "kind": "action",
         "selected": false,
@@ -33,6 +48,11 @@
         "title": "Show in Finder"
       },
       {
+        "iconLabel": "⌫",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "trash-16"
+        },
         "id": "8",
         "kind": "action",
         "selected": false,
@@ -40,6 +60,11 @@
         "title": "Move to Trash"
       },
       {
+        "iconLabel": "▤",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "snippets-16"
+        },
         "id": "9",
         "kind": "action",
         "selected": false,
@@ -47,6 +72,11 @@
         "title": "Create Snippet"
       },
       {
+        "iconLabel": "↗",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "quicklink-16"
+        },
         "id": "10",
         "kind": "action",
         "selected": false,
@@ -54,6 +84,11 @@
         "title": "Create Quicklink"
       },
       {
+        "iconLabel": "◉",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "eye-16"
+        },
         "id": "11",
         "kind": "action",
         "selected": false,
@@ -61,6 +96,11 @@
         "title": "Quick Look"
       },
       {
+        "iconLabel": "▦",
+        "iconSource": {
+          "kind": "builtin",
+          "name": "calendar-16"
+        },
         "id": "12",
         "kind": "action",
         "selected": false,
@@ -72,6 +112,7 @@
     "title": "Actions"
   },
   "detail": "",
+  "detailContent": null,
   "dropdown": null,
   "empty": null,
   "emptyText": "No results",

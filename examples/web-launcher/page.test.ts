@@ -29,6 +29,7 @@ const view = (patch: Partial<ControllerView> = {}): ControllerView => ({
   emptyText: "",
   empty: null,
   detail: "# Detail",
+  detailContent: { markdown: "# Detail", loading: false, metadata: [] },
   primary: { title: "Run", shortcut: "↵", enabled: true },
   actions: {
     open: false,

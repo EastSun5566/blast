@@ -2,7 +2,7 @@ import type { SceneMessage, SceneNode } from "@blastlauncher/protocol";
 import { handler, handlerEvent, event, selectionId, text, type OutboundEvent } from "./nodes.ts";
 import { matchesShortcut, shortcutLabel, type KeyInput, type Platform } from "./shortcut.ts";
 import { activeNode } from "./view.ts";
-import { iconFields, iconView, type IconMask, type IconOptions, type IconSource } from "./icons.ts";
+import { iconFields, iconView, type IconFields, type IconOptions } from "./icons.ts";
 
 // `MenuBarExtra` as a navigable menu. Sections are headers, Items run their
 // `onAction` with the `left-click` event the runtime dispatches, and Submenus
@@ -16,12 +16,9 @@ export type MenuRow = {
   title?: string;
   subtitle?: string;
   iconLabel?: string;
-  iconTint?: string;
-  iconSource?: IconSource;
-  iconMask?: IconMask;
   shortcut?: string;
   isSubmenu?: boolean;
-};
+} & IconFields;
 
 /** What the client remembers between frames: open submenus and the selection. */
 export type MenuBarState = { path: string[]; selectedId: string | null };

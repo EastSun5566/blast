@@ -50,6 +50,7 @@ reports, and fixes. New scope needs a decision-log entry first.
 
 - [x] 0216 Maintenance focus: scope, good-citizen policy, lighter workflow
 - [ ] 0217 Sweep triage: every failure classified; upstream-bug candidates listed
+- [ ] 0219 Structured view fields for graphical clients (before 3.0 freezes views)
 - [ ] 0218 Release `3.0.0`: freeze criteria, release notes, maintenance routine
 
 ## Later (not scheduled)
@@ -94,4 +95,5 @@ One line per decision; link a record only when it exists.
 - 2026-11-26: Embedder protocol 2 replaces 1: full view, then generic set/delete/splice patches with strict revisions; scenes on request (`0020`).
 - 2026-11-27: `3.0.0-alpha.10` published; npm `latest` now tracks v3 on every package, including `cli` and `runtime`.
 - 2026-11-27: Alfred workflows run first-class in Blast via `@blastlauncher/alfred` as a dedicated protocol-v1 runtime child (`0021`).
+- 2026-12-26: Views gain structured fields next to the flat text (accessories, detail metadata, cell layout), so graphical hosts such as blastcast can draw what Raycast draws; additive under protocol 2 (`0020`).
 - 2026-11-29: Maintenance-first: stable 3.0, then upkeep only; no launcher product; build extensions from open source, never Raycast's store APIs.

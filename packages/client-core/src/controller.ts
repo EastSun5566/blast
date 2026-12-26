@@ -7,16 +7,24 @@ import {
   defaultActionShortcut,
   panelRows,
   selectFromBase,
+  type AccessoryView,
   type BaseView,
 } from "./view.ts";
-import { contentGlyph, contentIcon, gridMove } from "./grid.ts";
+import {
+  cellExtras,
+  contentColor,
+  contentGlyph,
+  contentIcon,
+  gridMove,
+  type GridCellLayout,
+} from "./grid.ts";
+import { detailContent, labelIcon, metadataTag, type DetailContentView } from "./detail-view.ts";
 import {
   iconFields,
   iconView,
   type IconAppearance,
-  type IconMask,
+  type IconFields,
   type IconOptions,
-  type IconSource,
 } from "./icons.ts";
 import { dropdownLabel, dropdownOptions, visibleOptions } from "./dropdown.ts";
 import {
@@ -54,6 +62,8 @@ export type ControllerInput =
   | { type: "dropdownQuery"; text: string }
   | { type: "chooseDropdown" }
   | { type: "toastAction"; index: number }
+  /** A click on a `clickable` metadata tag. */
+  | { type: "metadataAction"; id: string }
   | { type: "alert"; confirm: boolean; remember?: boolean };
 
 export type Effect = { type: "quit" } | { type: "schedule"; ms: number; token: string };
@@ -71,57 +81,65 @@ export type RowView = {
   kind: "item" | "section" | "unsupported";
   title: string;
   subtitle: string;
+  /** The accessories as one line of text. */
   accessories: string;
+  /** The same accessories one by one, for clients that draw them. Absent when there are none. */
+  accessoryItems?: AccessoryView[];
   icon: boolean;
   /** Items in a section header's section. */
   count: number | null;
   selected: boolean;
   iconLabel: string;
-  iconTint?: string;
-  iconSource?: IconSource;
-  iconMask?: IconMask;
   /** The row as one line, for clients that do not lay columns out. */
   text: string;
-};
+} & IconFields;
 export type GridCellView = {
   id: string;
   title: string;
   subtitle: string;
   /** The cell content as short text: image source name or color. */
   content: string;
-  /** Set when the content is an image: what to draw for it. */
-  iconSource?: IconSource;
-  iconMask?: IconMask;
+  /** Set when the content is a color; an image sets the icon fields instead. */
+  color?: string;
+  tooltip?: string;
+  /** A small icon under the cell. */
+  accessory?: { tooltip?: string; iconLabel?: string } & IconFields;
   selected: boolean;
+} & IconFields;
+export type GridRowView = {
+  id: string | null;
+  header: string;
+  cells: GridCellView[];
+  layout: GridCellLayout;
 };
-export type GridRowView = { id: string | null; header: string; cells: GridCellView[] };
 export type ActionRowView = {
   id: string;
   kind: "action" | "submenu" | "section";
   title: string;
   shortcut: string;
   selected: boolean;
-};
+  /** Set when the action deletes or otherwise cannot be undone. */
+  style?: "destructive";
+  iconLabel?: string;
+} & IconFields;
 export type DropdownOptionView = {
   value: string;
   title: string;
   section: string;
   current: boolean;
   selected: boolean;
-};
+  iconLabel?: string;
+} & IconFields;
 export type MenuRowView = {
   id: string;
   kind: "item" | "submenu" | "section";
   title: string;
   subtitle: string;
   iconLabel: string;
-  iconTint?: string;
-  iconSource?: IconSource;
-  iconMask?: IconMask;
   shortcut: string;
   disabled: boolean;
   selected: boolean;
-};
+} & IconFields;
 
 export type ControllerView = {
   kind: ViewKind;
@@ -133,15 +151,11 @@ export type ControllerView = {
   grid: GridRowView[] | null;
   selectedId: string | null;
   emptyText: string;
-  empty: {
-    title: string;
-    description: string;
-    iconLabel: string;
-    iconTint?: string;
-    iconSource?: IconSource;
-    iconMask?: IconMask;
-  } | null;
+  empty: ({ title: string; description: string; iconLabel: string } & IconFields) | null;
+  /** Markdown and metadata as one text. */
   detail: string;
+  /** The same detail in parts. Null when there is no detail to show; a list may show one. */
+  detailContent: DetailContentView | null;
   primary: { title: string; shortcut: string; enabled: boolean };
   actions: {
     open: boolean;
@@ -283,6 +297,7 @@ function viewsEqual(a: ControllerView | undefined, b: ControllerView): boolean {
   if (a.rows !== b.rows && !deepEqual(a.rows, b.rows)) return false;
   return (
     deepEqual(a.grid, b.grid) &&
+    deepEqual(a.detailContent, b.detailContent) &&
     deepEqual(a.empty, b.empty) &&
     deepEqual(a.actions.breadcrumb, b.actions.breadcrumb) &&
     deepEqual(a.actions.rows, b.actions.rows) &&
@@ -753,6 +768,10 @@ export function createController(options: ControllerOptions): Controller {
         const toast = toastVisible && feedback.toast?.actions[action.index];
         return toast ? run(out, toast.node) : undefined;
       }
+      case "metadataAction":
+        return level === "base"
+          ? send(out, event(metadataTag(view.detailNode, action.id), "onAction"))
+          : undefined;
       case "alert": {
         const { alert } = feedback;
         if (!alert) return;
@@ -787,6 +806,7 @@ export function createController(options: ControllerOptions): Controller {
           title: row.title ?? row.text,
           subtitle: row.subtitle ?? "",
           accessories: row.accessories ?? "",
+          ...(row.accessoryItems ? { accessoryItems: row.accessoryItems } : {}),
           icon: row.icon === true,
           iconLabel: row.iconView?.label ?? "",
           ...iconFields(row.iconView),
@@ -858,15 +878,17 @@ export function createController(options: ControllerOptions): Controller {
         ? list.grid.rows.map((row) => ({
             id: row.node ? row.node.id : null,
             header: row.header,
+            layout: row.layout,
             cells: row.cells.map((cell) => {
-              const image = contentIcon(cell, icons);
+              const color = contentColor(cell, icons);
               return {
                 id: selectionId(cell) ?? cell.id,
                 title: text(cell.props.title),
                 subtitle: text(cell.props.subtitle),
                 content: contentGlyph(cell),
-                ...(image?.source ? { iconSource: image.source } : {}),
-                ...(image?.mask ? { iconMask: image.mask } : {}),
+                ...(color ? { color } : {}),
+                ...iconFields(contentIcon(cell, icons)),
+                ...cellExtras(cell, icons),
                 selected: cell.id === list.selected?.id,
               };
             }),
@@ -883,6 +905,10 @@ export function createController(options: ControllerOptions): Controller {
           }
         : null,
       detail: list.detail,
+      detailContent:
+        kind === "detail" || list.list?.props.isShowingDetail === true
+          ? detailContent(list.detailNode, icons)
+          : null,
       primary: {
         title: text(primaryNode?.props.title) || (kind === "form" ? "Submit" : "Run"),
         shortcut: shortcutLabel({ modifiers: [], key: "return" }, platform),
@@ -899,6 +925,8 @@ export function createController(options: ControllerOptions): Controller {
           title: row.title ?? row.text,
           shortcut: row.shortcut ?? "",
           selected: row.item && row.node.id === actions.chosen?.id,
+          ...(row.node.props.style === "destructive" ? { style: "destructive" as const } : {}),
+          ...labelIcon(row.node.props.icon, icons),
         })),
         selectedIndex: actions.index,
       },
@@ -916,6 +944,7 @@ export function createController(options: ControllerOptions): Controller {
                 option.value ===
                 text(list.accessory?.props.value ?? list.accessory?.props.defaultValue),
               selected: index === dropdown.index,
+              ...labelIcon(option.node.props.icon, icons),
             })),
             selectedIndex: dropdown.index,
           }
@@ -959,6 +988,7 @@ export function createController(options: ControllerOptions): Controller {
               iconLabel: row.iconLabel ?? "",
               ...(row.iconTint ? { iconTint: row.iconTint } : {}),
               ...(row.iconSource ? { iconSource: row.iconSource } : {}),
+              ...(row.iconFallback ? { iconFallback: row.iconFallback } : {}),
               ...(row.iconMask ? { iconMask: row.iconMask } : {}),
               shortcut: row.shortcut ?? "",
               disabled: row.disabled,

@@ -8,6 +8,11 @@
     "title": "Actions"
   },
   "detail": "pushed detail",
+  "detailContent": {
+    "loading": false,
+    "markdown": "pushed detail",
+    "metadata": []
+  },
   "dropdown": null,
   "empty": null,
   "emptyText": "No results",

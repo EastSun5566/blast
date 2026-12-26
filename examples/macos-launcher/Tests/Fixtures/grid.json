@@ -9,6 +9,7 @@
         "kind": "action",
         "selected": true,
         "shortcut": "",
+        "style": "destructive",
         "title": "Delete beer"
       }
     ],
@@ -16,6 +17,7 @@
     "title": "Actions"
   },
   "detail": "",
+  "detailContent": null,
   "dropdown": {
     "label": "water",
     "open": false,
@@ -58,11 +60,24 @@
     {
       "cells": [],
       "header": "Drinks — Still or sparkling",
-      "id": "13"
+      "id": "13",
+      "layout": {
+        "aspectRatio": "1",
+        "columns": 3,
+        "fit": "contain",
+        "inset": "sm"
+      }
     },
     {
       "cells": [
         {
+          "accessory": {
+            "iconLabel": "★",
+            "iconSource": {
+              "kind": "file",
+              "path": "<repository>/fixtures/extensions/grid/assets/star.png"
+            }
+          },
           "content": "beer.png",
           "iconSource": {
             "kind": "file",
@@ -71,9 +86,17 @@
           "id": "4",
           "selected": true,
           "subtitle": "Germany",
-          "title": "beer"
+          "title": "beer",
+          "tooltip": "Germany"
         },
         {
+          "accessory": {
+            "iconLabel": "★",
+            "iconSource": {
+              "kind": "file",
+              "path": "<repository>/fixtures/extensions/grid/assets/star.png"
+            }
+          },
           "content": "wine.png",
           "iconSource": {
             "kind": "file",
@@ -82,9 +105,17 @@
           "id": "8",
           "selected": false,
           "subtitle": "France",
-          "title": "wine"
+          "title": "wine",
+          "tooltip": "France"
         },
         {
+          "accessory": {
+            "iconLabel": "★",
+            "iconSource": {
+              "kind": "file",
+              "path": "<repository>/fixtures/extensions/grid/assets/star.png"
+            }
+          },
           "content": "water.png",
           "iconSource": {
             "kind": "file",
@@ -93,11 +124,18 @@
           "id": "12",
           "selected": false,
           "subtitle": "Norway",
-          "title": "water"
+          "title": "water",
+          "tooltip": "Norway"
         }
       ],
       "header": "",
-      "id": null
+      "id": null,
+      "layout": {
+        "aspectRatio": "1",
+        "columns": 3,
+        "fit": "contain",
+        "inset": "sm"
+      }
     }
   ],
   "kind": "grid",

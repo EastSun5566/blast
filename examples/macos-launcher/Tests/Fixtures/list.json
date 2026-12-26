@@ -23,6 +23,7 @@
     "title": "Actions"
   },
   "detail": "",
+  "detailContent": null,
   "dropdown": null,
   "empty": null,
   "emptyText": "No results",

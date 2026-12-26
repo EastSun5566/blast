@@ -168,6 +168,7 @@ export function createRootController(
       emptyText: query ? "No matching commands" : "No commands",
       empty: null,
       detail: "",
+      detailContent: null,
       primary: { title: OPEN, shortcut: "", enabled: !!current },
       actions: {
         open: actionsOpen && !!current,

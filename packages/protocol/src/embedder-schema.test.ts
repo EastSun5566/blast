@@ -486,6 +486,7 @@ test("views launch options and every semantic input agree with boundary validati
       key: { name: "k", ctrl: true, meta: false, shift: true, option: false, super: false },
     },
     { type: "toastAction", index: 0 },
+    { type: "metadataAction", id: "tag" },
     { type: "alert", confirm: true },
     { type: "alert", confirm: false, remember: true },
   ];

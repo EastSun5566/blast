@@ -12,7 +12,8 @@ import {
   type Group,
 } from "./rank.ts";
 import { shortcutLabel, type Platform } from "./shortcut.ts";
-import { iconView, type IconOptions, type IconView } from "./icons.ts";
+import { iconView, type IconFields, type IconOptions, type IconView } from "./icons.ts";
+import { labelIcon, labelLook } from "./detail-view.ts";
 
 /** Raycast's built-in shortcuts for actions without an explicit shortcut. */
 export function defaultActionShortcut(node: SceneNode, index: number): unknown {
@@ -40,6 +41,18 @@ export type UIState = {
   fallbackTitle?: string;
   icons?: IconOptions;
 };
+/** One label at the right of a list item. */
+export type AccessoryView = {
+  /** Empty for a date or a lone icon. */
+  text: string;
+  /** An ISO date to show relative to now ("2d"), formatted by the client as time passes. */
+  date?: string;
+  /** Drawn as a coloured pill rather than plain text. */
+  tag?: true;
+  color?: string;
+  tooltip?: string;
+  iconLabel?: string;
+} & IconFields;
 export type Row = {
   node: SceneNode;
   text: string;
@@ -47,6 +60,7 @@ export type Row = {
   title?: string;
   subtitle?: string;
   accessories?: string;
+  accessoryItems?: AccessoryView[];
   shortcut?: string;
   icon?: boolean;
   iconView?: IconView;
@@ -92,6 +106,32 @@ function itemAccessoryLabels(node: SceneNode, icons: IconOptions): string[] {
   return labels;
 }
 
+// The scene carries every `Date` as `toISOString()` wrote it. A tag may be a
+// string or a date, and only this exact form tells them apart.
+const ISO_DATE = /^[+-]?\d{4,6}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/;
+
+function itemAccessories(node: SceneNode, icons: IconOptions): AccessoryView[] {
+  const { accessories } = node.props;
+  if (!Array.isArray(accessories)) return [];
+  return accessories.flatMap((value) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return [];
+    const tag = text(value.tag);
+    const date = text(value.date) || (ISO_DATE.test(tag) ? tag : "");
+    const label = date ? "" : tag || text(value.text);
+    const icon = labelIcon(value.icon, icons);
+    if (!label && !date && !icon.iconLabel) return [];
+    const tooltip = text(value.tooltip);
+    return {
+      text: label,
+      ...(date ? { date } : {}),
+      ...(tag ? { tag: true as const } : {}),
+      ...labelLook(tag ? value.tag : date ? value.date : value.text, icons),
+      ...(tooltip ? { tooltip } : {}),
+      ...icon,
+    };
+  });
+}
+
 const itemRowCache = new WeakMap<SceneNode, { key: string; row: Row }>();
 
 function iconOptionsKey(icons: IconOptions): string {
@@ -107,6 +147,7 @@ function itemRow(node: SceneNode, icons: IconOptions, iconsKey: string): Row {
   const resolvedIcon = hasIcon ? iconView(node.props.icon, icons) : undefined;
   const accLabels = itemAccessoryLabels(node, icons);
   const accessories = accLabels.join("  ");
+  const accessoryItems = itemAccessories(node, icons);
   const parts: string[] = [];
   if (resolvedIcon?.label) parts.push(resolvedIcon.label);
   if (title) parts.push(title);
@@ -119,6 +160,7 @@ function itemRow(node: SceneNode, icons: IconOptions, iconsKey: string): Row {
     title,
     subtitle,
     accessories,
+    ...(accessoryItems.length ? { accessoryItems } : {}),
     icon: hasIcon,
     ...(resolvedIcon ? { iconView: resolvedIcon } : {}),
   };
@@ -282,6 +324,12 @@ export function selectFromBase(base: BaseView, selectedId: string | null) {
   const selectedActions = selected ? slot(selected, "actions") : undefined;
   const emptyActions = !selected && empty ? slot(empty, "actions") : undefined;
   const listActions = list ? slot(list, "actions") : undefined;
+  const detailNode =
+    list?.type === "Detail"
+      ? list
+      : selected && list?.props.isShowingDetail
+        ? slot(selected, "detail")?.children[0]
+        : undefined;
   return {
     ...base,
     actions: selectedActions ?? emptyActions ?? listActions,
@@ -291,6 +339,7 @@ export function selectFromBase(base: BaseView, selectedId: string | null) {
         : list?.props.isShowingDetail
           ? detailText(selected ? slot(selected, "detail") : undefined)
           : "",
+    detailNode,
     selected,
     primary: firstAction(selectedActions) ?? firstAction(emptyActions) ?? firstAction(listActions),
   };

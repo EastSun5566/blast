@@ -56,10 +56,22 @@ only their standard libraries.
 `hello.views` (`platform`: `macOS`, `Windows`, or `Linux`; optional
 `appearance`: `light` or `dark`) sets defaults for `root.open` and launches
 (`false` or omitted leaves views off). Icons carry `iconLabel` plus optional
-`iconSource` (`builtin`, `url`, `file`, `fileIcon`), `iconTint`, and
-`iconMask`, resolved for `appearance`. `blast serve` installs missing
+`iconSource` (`builtin`, `url`, `file`, `fileIcon`), `iconFallback`,
+`iconTint`, and `iconMask`, resolved for `appearance`. `blast serve` installs missing
 dependencies by default (`--dependencies manual` to opt out) and accepts
 `--native`.
+
+Text clients can print the flat fields; graphical ones draw the parts:
+
+| Flat           | In parts                                                                             |
+| -------------- | ------------------------------------------------------------------------------------ |
+| `accessories`  | row `accessoryItems`: `text`, ISO `date`, or either as a `tag`; `color`, icon        |
+| `detail`       | `detailContent`: `markdown`, `loading`, `metadata` (label, link, separator, tagList) |
+| cell `content` | cell `color` or icon, `accessory`; row `layout`: columns, aspect ratio, fit, inset   |
+
+Show a `date` relative to now. Colors are names (`red`, `secondary-text`) or CSS
+colors. Clicking a `clickable` metadata tag sends `{"type":"metadataAction","id":…}`.
+Actions may carry `style: "destructive"`.
 
 ### Client rules
 
