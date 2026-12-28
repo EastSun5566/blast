@@ -549,8 +549,7 @@ export declare namespace AI {
         "OpenAI_GPT-5.5_Instant" = "openai-gpt-5.5-instant",
         "OpenAI_GPT-5.6_Terra" = "openai-gpt-5.6-terra",
         "OpenAI_GPT-5.6_Luna" = "openai-gpt-5.6-luna",
-        "OpenAI_GPT-6_Astra" = "openai-gpt-6-astra",
-        "OpenAI_GPT-6.2_Astra" = "openai-gpt-6.2-astra",
+        "OpenAI_GPT-6.3_Astra" = "openai-gpt-6.3-astra",
         "OpenAI_GPT-6_Sol" = "openai-gpt-6-sol",
         "OpenAI_GPT-6.1_Sol" = "openai-gpt-6.1-sol",
         "OpenAI_GPT-6.2_Sol" = "openai-gpt-6.2-sol",
@@ -569,11 +568,10 @@ export declare namespace AI {
         Perplexity_Sonar_Pro = "perplexity-sonar-pro",
         "Vercel_Muse_Spark_1.3" = "gateway-meta/muse-spark-1.3",
         "Vercel_Muse_Wonder_1.0" = "gateway-meta/muse-wonder-1.0",
-        Vercel_Muse_Ember = "gateway-meta/muse-ember",
+        "Vercel_Muse_Ember_1.1" = "gateway-meta/muse-ember",
         Mistral_Large = "mistral-mistral-large-latest",
         Mistral_Medium = "mistral-mistral-medium-latest",
         Mistral_Small = "mistral-mistral-small-latest",
-        Mistral_Codestral = "mistral-codestral-latest",
         Google_Gemini_4_Carbon = "google-gemini-4-carbon",
         Google_Gemini_4_Argon = "google-gemini-4-argon",
         Google_Gemini_4_Hydrogen = "google-gemini-4-hydrogen",
@@ -586,6 +584,7 @@ export declare namespace AI {
         "Vercel_GLM-5.2" = "gateway-zai/glm-5.2",
         "Vercel_GLM-5.3" = "gateway-zai/glm-5.3",
         "Vercel_GLM-5.3_Flash" = "gateway-zai/glm-5.3-flash",
+        "Vercel_GLM-5.4" = "gateway-zai/glm-5.4",
         "Vercel_Kimi_K2.7_Code" = "gateway-moonshotai/kimi-k2.7-code",
         Vercel_Kimi_K3 = "gateway-moonshotai/kimi-k3",
         "Vercel_Kimi_K3.1_Pro" = "gateway-moonshotai/kimi-k3.1-pro",
@@ -596,14 +595,22 @@ export declare namespace AI {
         "Vercel_DeepSeek_V4.1_Flash" = "gateway-deepseek/deepseek-v4.1-flash",
         Vercel_DeepSeek_V4_Pro = "gateway-deepseek/deepseek-v4-pro-0813",
         "Vercel_Qwen3.8_Max" = "gateway-alibaba/qwen3.8-max",
+        /** @deprecated Use `AI.Model["OpenAI_GPT-6.3_Astra"]` instead */
+        "OpenAI_GPT-6_Astra" = "openai-gpt-6-astra",
+        /** @deprecated Use `AI.Model["OpenAI_GPT-6.3_Astra"]` instead */
+        "OpenAI_GPT-6.2_Astra" = "openai-gpt-6.2-astra",
         /** @deprecated Use `AI.Model["Anthropic_Claude_Haiku_5.5"]` instead */
         "Anthropic_Claude_Haiku_4.5" = "anthropic-claude-4-5-haiku",
         /** @deprecated Use `AI.Model["Anthropic_Claude_Fable_5.2"]` instead */
         "Anthropic_Claude_Fable_5.1" = "anthropic-claude-fable-5-1",
         /** @deprecated Use `AI.Model["Mistral_Small"]` instead */
         Mistral_Nemo = "mistral-open-mistral-nemo",
+        /** @deprecated Use `AI.Model["Mistral_Large"]` instead */
+        Mistral_Codestral = "mistral-codestral-latest",
         /** @deprecated Use `AI.Model["Google_Gemini_3.8_Flash"]` instead */
         "Google_Gemini_3.7_Flash" = "google-gemini-3.7-flash",
+        /** @deprecated Use `AI.Model["Vercel_Muse_Ember_1.1"]` instead */
+        Vercel_Muse_Ember = "gateway-meta/muse-ember",
         /** @deprecated Use `AI.Model["Vercel_Inkling"]` instead */
         Vercel_Inkling_Small = "gateway-thinkingmachines/inkling",
         /** @deprecated Use `AI.Model["OpenAI_GPT-6_Sol"]` instead */
@@ -1261,6 +1268,42 @@ export declare function captureException(exception: unknown): void;
  * @param label - A descriptive name for this checkpoint, such as "After parsing response".
  */
 export declare function captureMemorySnapshot(label: string): void;
+
+/**
+ * One chart of a charts widget: a line of text above a line through its points, from its lowest to its highest unless
+ * given a `min` or `max`.
+ */
+declare type ChartsItemProps = {
+    /** What the chart shows, at the start of its line of text. Truncates first when the card is narrow. */
+    title: string;
+    /** Texts or icons at the end of the line of text, in order, such as a price and its change. */
+    accessories?: WidgetAccessory[];
+    /** The line's color. Without one it takes the secondary text color; the host never infers one from the text. */
+    color?: Color.ColorLike;
+    /**
+     * The values, joined left to right by straight lines: numbers, evenly spaced, or {@link Widget.Charts.Point}s, readings placed at their time, so a burst of readings takes only its share of the width and a quiet stretch keeps its own.
+     *
+     * A `null`, as a number or a point's value, is a gap, breaking the line until the next reading, such as while a sensor was offline. NaN and Infinity are left out instead, joining the points around them, with a warning in development. With fewer than two readings there's no line, so the chart shows its text alone, such as before there's any history.
+     *
+     * Past 120, only the last 120 numbers are drawn, the latest in a time series, with a warning in development. Points are thinned out across their time instead, each stretch keeping its lowest and highest reading and its gaps, and the first and last kept.
+     */
+    points: (number | null)[] | WidgetChartsPoint[];
+    /** With {@link Widget.Charts.Point}s, the time at the chart's left edge: a `Date`, or a timestamp in milliseconds since the Unix epoch, such as midnight for a chart of today or an hour ago for the last hour. Without one it's the first point's. Points before it are left out, and the line comes in from the edge. Unless it's before `end`, both are left out, with a warning in development. With plain numbers it's left out, with a warning in development. */
+    start?: Date | number;
+    /** With {@link Widget.Charts.Point}s, the time at the chart's right edge: a `Date`, or a timestamp in milliseconds since the Unix epoch, such as `Date.now()`, so readings that stopped coming show as a gap, or the end of today, so the line stops where the day has got to. Without one it's the last point's. Points after it are left out, and the line runs out to the edge. With plain numbers it's left out, with a warning in development. */
+    end?: Date | number;
+    /** The value at the bottom of the chart, such as `0` for a percentage or a latency, so a small value draws a low line. Without one it's the lowest point's. Points below it are drawn at the bottom, with a warning in development. Unless it's below `max`, both are left out, with a warning in development. */
+    min?: number;
+    /** The value at the top of the chart, such as `100` for a percentage. Without one it's the highest point's. Points above it are drawn at the top, with a warning in development. */
+    max?: number;
+    /** A faint dashed line across the chart at this value, such as a goal, a limit or yesterday's close. Without a `min` or `max`, the chart's range stretches to include it, so it's always shown. Outside them, it's left out, with a warning in development. Say what it is in an accessory, such as `"goal 8,000"`. */
+    referenceLine?: number;
+} & WidgetItemActionsProps;
+
+declare interface ChartsProps extends WidgetProps {
+    /** Up to twelve {@link Widget.Charts.Item}s, from one per page on the narrowest cards to four at full width. A card pages through at most four pages, so narrower cards leave the last ones out: put the most important first. Past twelve, the rest are left out, with a warning in development. Without any, the card shows its {@link Widget.EmptyState}, or the widget's name if it has none. */
+    children?: ReactNode;
+}
 
 /**
  * See {@link Form.Checkbox}
@@ -2805,6 +2848,18 @@ declare interface DropdownSectionProps_2 {
  */
 export declare type DynamicColor = Color.Dynamic;
 
+/**
+ * What a card shows when it has nothing else to, such as when it's empty, signed out, can't load or a timer isn't
+ * running, like a {@link List.EmptyView}. Every template takes one but {@link Widget.Status}, whose title and subtitle
+ * are its content.
+ */
+declare type EmptyStateProps = {
+    /** The card's main line, such as `"No issues assigned"` or `"Signed out"`. */
+    title: string;
+    /** Supporting text under the title, such as what to do about it. */
+    subtitle?: string;
+};
+
 declare const EmptyView: FunctionComponent<EmptyViewProps>;
 
 declare interface EmptyViewProps extends ActionsInterface {
@@ -2829,6 +2884,7 @@ declare interface EmptyViewProps extends ActionsInterface {
 declare interface EntryPointTypes {
     command: unknown;
     tool: unknown;
+    widget: unknown;
 }
 
 /**
@@ -4921,6 +4977,35 @@ declare interface FormValues_2 {
 }
 
 /**
+ * One gauge of a gauges widget: a fraction from 0 to 1, drawn as a ring or dial.
+ */
+declare type GaugesItemProps = {
+    /** Names the gauge, always on the card unless its icon stands in for it: beside a ring without an icon, under a dial, or in the tooltip of a ring with one and a reading or subtitle beside it. */
+    title: string;
+    /** Secondary text, such as the time remaining: beside a ring with an icon, otherwise in the tooltip. */
+    subtitle?: string;
+    /** The reading as shown, such as `"18% used"`, `"62°C"` or `"58 / 100"`; the fraction as a rounded percentage by default. Under a dial's arc there's room for about five characters, such as `71°C` or `~50G`: put longer detail in the subtitle, which a dial shows on hover. */
+    value?: string;
+    /** How full the gauge is, a fraction from 0 to 1. Omit it when a reading is unavailable. One past 0 or 1 is drawn at that end, with a warning in development. */
+    fraction?: number;
+    /** Drawn inside a ring. Color it with the image's `tintColor`. Dials don't show it. */
+    icon?: Image.ImageLike;
+    /** The gauge's color, the primary text color by default. The host never infers one from the fraction, so a widget colors a warning itself. */
+    color?: Color.ColorLike;
+    /** Whether the reading is out of date, such as the last one kept after a refresh failed. The gauge and its reading fade; say how old it is in `tooltip`. */
+    isStale?: boolean;
+    /** Shown when the ring or dial is hovered, such as how old a stale reading is, after the title or subtitle the card leaves out. */
+    tooltip?: string;
+} & WidgetItemActionsProps;
+
+declare interface GaugesProps extends WidgetProps {
+    /** How every gauge on the card is drawn: `ring`, the default, or `dial`. Takes a {@link Widget.Gauges.Variant} or its value. */
+    variant?: `${WidgetGaugesVariant}`;
+    /** Up to twelve {@link Widget.Gauges.Item}s, from one per page on the narrowest cards to four from two-thirds width. A card pages through at most four pages, so narrower cards leave the last ones out: put the most important first. Past twelve, the rest are left out, with a warning in development. Without any, the card shows its {@link Widget.EmptyState}, or the widget's name if it has none. */
+    children?: ReactNode;
+}
+
+/**
  * Returns all applications that can open the file.
  *
  * @param path - The path of the file or folder to get the applications for. If no path is specified, all installed applications are returned.
@@ -5437,6 +5522,14 @@ declare interface GridProps extends ActionsInterface, NavigationChildInterface, 
     selectedItemId?: string;
 }
 
+/** An action shown as a button on the HUD, or in its menu when there are two actions. */
+export declare interface HUDAction {
+    /** The label of the action. */
+    title: string;
+    /** Called when the user selects the action. */
+    onAction: () => void;
+}
+
 /**
  * List of built-in icons that can be used for actions or list items.
  *
@@ -5468,11 +5561,15 @@ export declare enum Icon {
     AmericanFootball = "american-football-16",
     Anchor = "anchor-16",
     AppWindow = "app-window-16",
+    AppWindowActive = "app-window-active-16",
     AppWindowGrid2x2 = "app-window-grid-2x2-16",
     AppWindowGrid3x3 = "app-window-grid-3x3-16",
     AppWindowList = "app-window-list-16",
     AppWindowSidebarLeft = "app-window-sidebar-left-16",
     AppWindowSidebarRight = "app-window-sidebar-right-16",
+    Archive = "archive-16",
+    ArrowCircleClockwise = "arrow-circle-clockwise-16",
+    ArrowCircleCounterclockwise = "arrow-circle-counterclockwise-16",
     ArrowClockwise = "arrow-clockwise-16",
     ArrowCounterClockwise = "arrow-counter-clockwise-16",
     ArrowDown = "arrow-down-16",
@@ -5481,24 +5578,36 @@ export declare enum Icon {
     ArrowLeft = "arrow-left-16",
     ArrowLeftCircle = "arrow-left-circle-16",
     ArrowLeftCircleFilled = "arrow-left-circle-filled-16",
+    ArrowLeftRight = "arrow-left-right-16",
     ArrowNe = "arrow-ne-16",
+    ArrowReturn = "arrow-return-16",
     ArrowRight = "arrow-right-16",
     ArrowRightCircle = "arrow-right-circle-16",
     ArrowRightCircleFilled = "arrow-right-circle-filled-16",
+    ArrowRightSidebar = "arrow-right-sidebar-16",
     ArrowUp = "arrow-up-16",
     ArrowUpCircle = "arrow-up-circle-16",
     ArrowUpCircleFilled = "arrow-up-circle-filled-16",
+    ArrowUpDown = "arrow-up-down-16",
+    ArrowsCompressWidth = "arrows-compress-width-16",
     ArrowsContract = "arrows-contract-16",
     ArrowsExpand = "arrows-expand-16",
+    ArrowsExpandWidth = "arrows-expand-width-16",
+    ArrowsLeftRight = "arrows-left-right-16",
     AtSymbol = "at-symbol-16",
+    Avocado = "avacado-16",
+    Backpack = "backpack-16",
     BandAid = "band-aid-16",
+    Bank = "bank-16",
     BankNote = "bank-note-16",
     BarChart = "bar-chart-16",
     BarCode = "bar-code-16",
+    Barrier = "barrier-16",
     BathTub = "bath-tub-16",
     Battery = "battery-16",
     BatteryCharging = "battery-charging-16",
     BatteryDisabled = "battery-disabled-16",
+    Bed = "bed-16",
     Bell = "bell-16",
     BellDisabled = "bell-disabled-16",
     Bike = "bike-16",
@@ -5513,6 +5622,12 @@ export declare enum Icon {
     Book = "book-16",
     Bookmark = "bookmark-16",
     Box = "box-16",
+    Brain = "brain-16",
+    Branch = "branch-16",
+    BranchToChild = "branch-to-child-16",
+    BranchToParent = "branch-to-parent-16",
+    Branched = "branched-16",
+    Briefcase = "briefcase-16",
     Brush = "brush-16",
     Bubble = "speech-bubble-16",
     Bug = "bug-16",
@@ -5525,11 +5640,13 @@ export declare enum Icon {
     Calendar = "calendar-16",
     Camera = "camera-16",
     Car = "car-16",
+    CardsStacked = "cards-stacked-16",
     Cart = "cart-16",
     Cd = "cd-16",
     Center = "center-16",
     Check = "check-16",
     CheckCircle = "check-circle-16",
+    CheckDouble = "check-double-16",
     CheckList = "check-list-16",
     CheckRosette = "check-rosette-16",
     Checkmark = "checkmark-16",
@@ -5575,15 +5692,19 @@ export declare enum Icon {
     Crop = "crop-16",
     Crown = "crown-16",
     Crypto = "crypto-16",
+    DashedBorder = "dashed-border-16",
     DeleteDocument = "delete-document-16",
     Desktop = "desktop-16",
     Devices = "devices-16",
     Dna = "dna-16",
+    DocsStacked = "docs-stacked-16",
     Document = "blank-document-16",
     Dot = "dot-16",
     Download = "download-16",
+    DragHandle = "drag-handle-16",
     Droplets = "droplets-16",
     Duplicate = "duplicate-16",
+    Earphones = "earphones-16",
     EditShape = "edit-shape-16",
     Eject = "eject-16",
     Ellipsis = "ellipsis-16",
@@ -5602,6 +5723,7 @@ export declare enum Icon {
     Female = "female-16",
     FilmStrip = "film-strip-16",
     Filter = "filter-16",
+    Find = "find-16",
     Finder = "finder-16",
     Fingerprint = "fingerprint-16",
     Flag = "flag-16",
@@ -5617,11 +5739,15 @@ export declare enum Icon {
     Geopin = "geopin-16",
     Germ = "germ-16",
     Gift = "gift-16",
+    GitBranch = "git-branch-16",
     Glasses = "glasses-16",
     Globe = "globe-01-16",
+    Globe02 = "globe-02-16",
+    Globe03 = "globe-03-16",
     Goal = "goal-16",
     Hammer = "hammer-16",
     HardDrive = "hard-drive-16",
+    HardDriveXMark = "hard-drive-x-mark-16",
     Hashtag = "hashtag-16",
     Heading = "heading-16",
     Headphones = "headphones-16",
@@ -5634,10 +5760,16 @@ export declare enum Icon {
     Humidity = "humidity-16",
     Image = "image-16",
     Important = "important-01-16",
+    Important02 = "important-02-16",
+    Important03 = "important-03-16",
     Info = "info-01-16",
+    Info02 = "info-02-16",
     Italics = "italics-16",
     Key = "key-16",
     Keyboard = "keyboard-16",
+    LabFlask = "lab-flask-16",
+    Lamp = "lamp-16",
+    Lamp2 = "lamp-2-16",
     Layers = "layers-16",
     Leaderboard = "leaderboard-16",
     Leaf = "leaf-16",
@@ -5648,6 +5780,7 @@ export declare enum Icon {
     Link = "link-16",
     List = "app-window-list-16",
     Livestream = "livestream-01-16",
+    Livestream02 = "livestream-02-16",
     LivestreamDisabled = "livestream-disabled-01-16",
     Lock = "lock-16",
     LockDisabled = "lock-disabled-16",
@@ -5655,15 +5788,22 @@ export declare enum Icon {
     Logout = "logout-16",
     Lorry = "lorry-16",
     Lowercase = "lowercase-16",
+    Luggage = "luggage-16",
+    Macbook = "macbook-16",
     MagnifyingGlass = "magnifying-glass-16",
+    MagnifyingGlassMinus = "magnifying-glass-minus-16",
+    MagnifyingGlassPlus = "magnifying-glass-plus-16",
     Male = "male-16",
     Map = "map-16",
     Mask = "mask-16",
     Maximize = "maximize-16",
+    Medal = "medal-16",
     MedicalSupport = "medical-support-16",
     Megaphone = "megaphone-16",
     MemoryChip = "computer-chip-16",
     MemoryStick = "memory-stick-16",
+    Menu = "menu-16",
+    MenuSmall = "menu-small-16",
     Message = "speech-bubble-16",
     Microphone = "microphone-16",
     MicrophoneDisabled = "microphone-disabled-16",
@@ -5788,12 +5928,16 @@ export declare enum Icon {
     Number98 = "number-98-16",
     Number99 = "number-99-16",
     NumberList = "number-list-16",
+    OpenInWindow = "open-in-window-16",
+    PaintRoller = "paint-roller-16",
     Paperclip = "paperclip-16",
     Paragraph = "paragraph-16",
     Patch = "patch-16",
     Pause = "pause-16",
     PauseFilled = "pause-filled-16",
+    Paw = "paw-16",
     Pencil = "pencil-16",
+    PencilSquare = "pencil-square-16",
     Person = "person-16",
     PersonCircle = "person-circle-16",
     PersonLines = "person-lines-16",
@@ -5803,6 +5947,8 @@ export declare enum Icon {
     Pill = "pill-16",
     Pin = "pin-16",
     PinDisabled = "pin-disabled-16",
+    PizzaSlice = "pizza-slice-16",
+    Plant = "plant-16",
     Play = "play-16",
     PlayFilled = "play-filled-16",
     Plug = "plug-16",
@@ -5812,6 +5958,8 @@ export declare enum Icon {
     PlusMinusDivideMultiply = "plus-minus-divide-multiply-16",
     PlusSquare = "plus-square-16",
     PlusTopRightSquare = "plus-top-right-square-16",
+    Pointer = "pointer-16",
+    Popcorn = "popcorn-16",
     Power = "power-16",
     Print = "print-16",
     QuestionMark = "question-mark-circle-16",
@@ -5832,6 +5980,7 @@ export declare enum Icon {
     Reply = "reply-16",
     Rewind = "rewind-16",
     RewindFilled = "rewind-filled-16",
+    Robot = "robot-16",
     Rocket = "rocket-16",
     Rosette = "rosette-16",
     RotateAntiClockwise = "rotate-anti-clockwise-16",
@@ -5839,14 +5988,22 @@ export declare enum Icon {
     Rss = "rss-16",
     Ruler = "ruler-16",
     SaveDocument = "save-document-16",
+    SettingsSlider = "settings-slider-16",
     Shield = "shield-01-16",
+    Shield02 = "shield-02-16",
+    Shield03 = "shield-03-16",
+    Shield04 = "shield-04-16",
     ShortParagraph = "short-paragraph-16",
     Shuffle = "shuffle-16",
     Sidebar = "app-window-sidebar-right-16",
     Signal0 = "signal-0-16",
     Signal1 = "signal-1-16",
+    Signal1Of3 = "signal-1-3-16",
     Signal2 = "signal-2-16",
+    Signal2Of3 = "signal-2-3-16",
     Signal3 = "signal-3-16",
+    Signal3Of3 = "signal-3-3-16",
+    Signature = "signature-16",
     Snippets = "snippets-16",
     Snowflake = "snowflake-16",
     SoccerBall = "soccer-ball-16",
@@ -5868,7 +6025,10 @@ export declare enum Icon {
     Star = "star-16",
     StarCircle = "star-circle-16",
     StarDisabled = "star-disabled-16",
+    StarFilled = "star-filled-16",
     Stars = "stars-16",
+    StarsSquare = "stars-square-16",
+    Stethoscope = "stethoscope-16",
     Stop = "stop-16",
     StopFilled = "stop-filled-16",
     Stopwatch = "stopwatch-16",
@@ -5885,6 +6045,7 @@ export declare enum Icon {
     Temperature = "temperature-16",
     TennisBall = "tennis-ball-16",
     Terminal = "terminal-16",
+    TestTube = "test-tube-16",
     Text = "text-16",
     TextCursor = "text-cursor-16",
     TextInput = "text-input-16",
@@ -5895,6 +6056,7 @@ export declare enum Icon {
     ThumbsUpFilled = "thumbs-up-filled-16",
     Ticket = "ticket-16",
     Torch = "torch-16",
+    TrafficCone = "traffic-cone-16",
     Train = "train-16",
     Trash = "trash-16",
     Tray = "tray-16",
@@ -5907,6 +6069,7 @@ export declare enum Icon {
     Upload = "upload-16",
     Uppercase = "uppercase-16",
     Video = "video-16",
+    Video2 = "video-2-16",
     VideoDisabled = "video-disabled-16",
     Wallet = "wallet-16",
     Wand = "wand-16",
@@ -5916,8 +6079,23 @@ export declare enum Icon {
     Wifi = "wifi-16",
     WifiDisabled = "wifi-disabled-16",
     Wind = "wind-16",
+    Wind0 = "wind-0-16",
+    Wind1 = "wind-1-16",
+    Wind2 = "wind-2-16",
     Window = "app-window-16",
+    WindowBottomCenter = "window-bottom-center-16",
+    WindowBottomLeft = "window-bottom-left-16",
+    WindowBottomRight = "window-bottom-right-16",
+    WindowCenter = "window-center-16",
+    WindowLayout = "window-layout-16",
+    WindowMiddleLeft = "window-middle-left-16",
+    WindowMiddleRight = "window-middle-right-16",
+    WindowTopCenter = "window-top-center-16",
+    WindowTopLeft = "window-top-left-16",
+    WindowTopRight = "window-top-right-16",
     Windsock = "windsock-16",
+    Wrench = "wrench-16",
+    WrenchDisabled = "wrench-disabled-16",
     WrenchScrewdriver = "wrench-screwdriver-16",
     WristWatch = "wrist-watch-16",
     XMarkCircle = "x-mark-circle-16",
@@ -7152,6 +7330,13 @@ declare interface LabelProps {
      isShowingDetail?: boolean;
  }
 
+ declare interface ListProps_3 extends WidgetProps {
+     /** How items are laid out: `tiles`, the default, or `rows`. Takes a {@link Widget.List.Layout} or its value. */
+     layout?: `${WidgetListLayout}`;
+     /** Up to twelve {@link Widget.List.Item}s. A card pages through at most four pages, so narrow `tiles` cards leave the last ones out: put the most important first. Past twelve, the rest are left out, with a warning in development. Without any, the card shows its {@link Widget.EmptyState}, or the widget's name if it has none. */
+     children?: ReactNode;
+ }
+
  /**
   * @deprecated Use {@link List.Section} instead.
   */
@@ -7307,6 +7492,36 @@ declare interface LabelProps {
       * The description of the MCP server.
       */
      description?: string;
+ }
+
+ declare interface MediaProps extends WidgetProps {
+     /** Playback state sampled at `observedAt`. Update these values together when the player changes. Omit when nothing is playing, and the card shows its {@link Widget.EmptyState}, or the widget's name if it has none. */
+     media?: {
+         title: string;
+         artist?: string;
+         artwork?: Image.ImageLike;
+         /** Total duration in seconds. Omit for live streams or unknown duration. Must be finite and nonnegative. */
+         duration?: number;
+         /** Position in seconds at `observedAt`. Must be finite and nonnegative. Display is clamped to duration when known. */
+         position: number;
+         /** Sample time in milliseconds since the Unix epoch, such as `Date.now()`. Must be finite. */
+         observedAt: number;
+         /** Last reported playback state. The host advances progress between samples only while the widget is live. */
+         isPlaying: boolean;
+         /** The app playing it, shown in the card's corner. The corner only ever shows the app, never the widget's own icon, so it stays empty without one and while nothing is playing. */
+         appIcon?: Image.ImageLike;
+     };
+     /** A {@link Widget.EmptyState} for when nothing is playing. */
+     children?: ReactNode;
+     /**
+      * Enables the Play/Pause action during a live run. Update `media` after changing the player;
+      * the host does not change playback state optimistically. Unavailable on cached snapshots.
+      */
+     onTogglePlayback?: () => void | Promise<void>;
+     /** Adds Skip Forward to the action panel. There is currently no inline skip button. */
+     onNext?: () => void | Promise<void>;
+     /** Adds Skip Back to the action panel. There is currently no inline skip button. */
+     onPrevious?: () => void | Promise<void>;
  }
 
  /**
@@ -8664,7 +8879,7 @@ declare interface LabelProps {
   * A HUD will automatically hide the main window and show a compact message at the bottom of the screen.
   *
   * @param title - The title that will be displayed in the HUD.
-  * @param options - Can be used to control the behaviour after closing the main window.
+  * @param options - The actions to show and how to close the main window.
   * @returns A Promise that resolves when the HUD is shown.
   *
   * @example
@@ -8687,6 +8902,10 @@ declare interface LabelProps {
       * Defines the pop to root behavior ({@link PopToRootType}); the default is to to respect the user's "Pop to Root Search" preference in Raycast
       */
      popToRootType?: PopToRootType;
+     /** The main action on the HUD. Selecting it dismisses the HUD. */
+     primaryAction?: HUDAction;
+     /** An additional action, shown alongside the primary action in the HUD menu. */
+     secondaryAction?: HUDAction;
  }): Promise<void>;
 
  /**
@@ -8853,6 +9072,36 @@ declare interface LabelProps {
       * The HTTP headers to use for network requests to the MCP server.
       */
      headers?: Record<string, string>;
+ }
+
+ /**
+  * One metric of a stats widget: its value, named by its title, with an optional ring.
+  */
+ declare type StatsItemProps = {
+     /** Names the metric, under its value. */
+     title: string;
+     /** The metric as shown, such as `"426,651"` or `"62%"`. */
+     value: string;
+     /** A fraction from 0 to 1, drawn as a ring beside the metrics, with a dot in the ring's color after the value when the card shows several. Omit for no ring. One past 0 or 1 is drawn at that end, with a warning in development. */
+     fraction?: number;
+     /** The ring's color. Without one, rings take red, green, blue and purple from the outermost ring on the page in. */
+     color?: Color.ColorLike;
+     /** Whether the value is out of date, such as the last one kept after a refresh failed. A clock follows it; say how old it is in `tooltip`. */
+     isStale?: boolean;
+     /** Shown when the value is hovered, such as how old a stale value is. */
+     tooltip?: string;
+ } & WidgetItemActionsProps;
+
+ declare interface StatsProps extends WidgetProps {
+     /** Up to twelve {@link Widget.Stats.Item}s, from one per page on the narrowest cards to four at full width. A card pages through at most four pages, so narrower cards leave the last ones out: put the most important first. Past twelve, the rest are left out, with a warning in development. Without any, the card shows its {@link Widget.EmptyState}, or the widget's name if it has none. */
+     children?: ReactNode;
+ }
+
+ declare interface StatusProps extends WidgetProps {
+     /** The status, such as `"All systems operational"`. */
+     title: string;
+     /** Supporting text under it, such as when it was last checked. */
+     subtitle?: string;
  }
 
  declare interface StdioMCPServer extends MCPServer {
@@ -9187,6 +9436,25 @@ declare interface LabelProps {
  }
 
  declare type TextFieldRef = FormItemRef;
+
+ declare interface TimerProps extends WidgetProps {
+     /** What's being timed, beside the time. */
+     title: string;
+     /** Supporting text under the title, such as what the time is for. */
+     subtitle?: string;
+     /** When the timer reaches zero. It counts down to it, and stays at zero after it. */
+     endsAt?: Date | number;
+     /** When the timer started, to count up from it instead, like a stopwatch, when there's no `endsAt`. */
+     startedAt?: Date | number;
+     /** The countdown's full length in milliseconds, which draws a bar filling up to `endsAt`. Without it there's no bar. */
+     duration?: number;
+     /** Stops the time as it was at this instant, such as while paused. Clear it, and move `endsAt` or `startedAt` on, to resume. */
+     pausedAt?: Date | number;
+     /** The bar's color, the primary text color by default, such as to show it's paused. Without a bar, as for a stopwatch, it colors the time instead. */
+     color?: Color.ColorLike;
+     /** A {@link Widget.EmptyState} for when there's neither `endsAt` nor `startedAt`, such as before the timer starts. */
+     children?: ReactNode;
+ }
 
  /**
   * A Toast with a certain style, title, and message.
@@ -9609,6 +9877,202 @@ declare interface LabelProps {
 
  /** @deprecated Use `useAI` from `@raycast/utils` */
  export declare const useUnstableAI: () => undefined;
+
+ /**
+  * Root-search widgets declared in the manifest’s `widgets` array.
+  *
+  * Raycast keeps visible widgets running and refreshes hidden widgets at their manifest interval.
+  * Subscribe in React effects and return cleanup functions; do not depend on component state surviving
+  * between runs. Hidden workers stop after a short grace period or after their background refresh settles;
+  * the last complete display remains visible while new data loads.
+  * `environment.launchType` is always `LaunchType.Background`.
+  * Feedback and setup dialogs require an explicit widget action.
+  * Interactive OAuth requires an explicit widget action; automatic refreshes must reuse existing credentials.
+  * Raycast owns card size and layout: pick the template that fits the content. Arbitrary layouts are unsupported.
+  */
+ export declare namespace Widget {
+     /** Props shared by every widget template. */
+     export type Props = WidgetProps;
+     /** Text that can be given a color, such as a list item's subtitle or an accessory's text. */
+     export type Text = WidgetText;
+     /** Text, an icon, or both at the end of a list item or chart, like a `List.Item.Accessory`. */
+     export type Accessory = WidgetAccessory;
+     /**
+      * What a card shows when it has nothing else to: its items are empty, nothing is playing, or a timer isn't running.
+      * Every template takes one but {@link Widget.Status}. Give it as one of the card's children, as `List.EmptyView` is
+      * given to a `List`, and change its text for a signed-out or error state rather than switching to another template.
+      * Without one, the card shows the widget's name with "Nothing here yet".
+      */
+     const EmptyState: FunctionComponent<EmptyStateProps>;
+     export namespace EmptyState {
+         export type Props = EmptyStateProps;
+     }
+     /** Small line charts side by side, each under a line of text with its title and accessories, and each with optional actions of its own. */
+     const Charts: FunctionComponent<ChartsProps> & {
+         /** One chart of the card, with optional actions scoped to its stable identity. */
+         Item: FunctionComponent<ChartsItemProps>;
+     };
+     export namespace Charts {
+         export type Props = ChartsProps;
+         /** A reading at its time, for a chart that places its points by time. */
+         export type Point = WidgetChartsPoint;
+         export namespace Item {
+             export type Props = ChartsItemProps;
+         }
+     }
+     /** Fractions from 0 to 1 drawn as rings or dials, such as battery levels or usage, each with optional actions of its own. */
+     const Gauges: FunctionComponent<GaugesProps> & {
+         /** One gauge of the card, with optional actions scoped to its stable identity. */
+         Item: FunctionComponent<GaugesItemProps>;
+         /** How the card's gauges are drawn. */
+         Variant: typeof WidgetGaugesVariant;
+     };
+     export namespace Gauges {
+         export type Props = GaugesProps;
+         export type Variant = WidgetGaugesVariant;
+         export namespace Item {
+             export type Props = GaugesItemProps;
+         }
+     }
+     /** Up to twelve items laid out as tiles or rows, each with optional actions of its own. */
+     const List: FunctionComponent<ListProps_3> & {
+         /** An item in a widget list, with optional actions scoped to its stable identity. */
+         Item: FunctionComponent<WidgetListItemProps>;
+         /** How the list's items are laid out. */
+         Layout: typeof WidgetListLayout;
+     };
+     export namespace List {
+         export type Props = ListProps_3;
+         export type Layout = WidgetListLayout;
+         export namespace Item {
+             export type Props = WidgetListItemProps;
+         }
+     }
+     /** Timestamped playback state with Play/Pause in the action panel. */
+     const Media: FunctionComponent<MediaProps>;
+     export namespace Media {
+         export type Props = MediaProps;
+     }
+     /** Metrics, each a value with a title and an optional ring, and optional actions of its own. */
+     const Stats: FunctionComponent<StatsProps> & {
+         /** One metric of the card, with optional actions scoped to its stable identity. */
+         Item: FunctionComponent<StatsItemProps>;
+     };
+     export namespace Stats {
+         export type Props = StatsProps;
+         export namespace Item {
+             export type Props = StatsItemProps;
+         }
+     }
+     /**
+      * A card whose content is a status, such as "All systems operational": its title, its subtitle under it, and its
+      * actions. For an empty, signed-out or error state of another template, give that template nothing to show and a
+      * {@link Widget.EmptyState} instead, so the card keeps its type as its data comes and goes.
+      */
+     const Status: FunctionComponent<StatusProps>;
+     export namespace Status {
+         export type Props = StatusProps;
+     }
+     /**
+      * A countdown to `endsAt`, or a stopwatch from `startedAt`, that Raycast advances every second while the card is
+      * shown, so the widget only updates it when the timer itself changes, such as when it's paused. Set one of `endsAt`
+      * or `startedAt`, or neither while it isn't running, when the card shows its {@link Widget.EmptyState}, or the
+      * widget's name if it has none, and keeps its actions, such as to start it.
+      */
+     const Timer: FunctionComponent<TimerProps>;
+     export namespace Timer {
+         export type Props = TimerProps;
+     }
+ }
+
+ /**
+  * Text, an icon, or both at the end of a list item or chart, like a {@link List.Item.Accessory}.
+  */
+ declare type WidgetAccessory = {
+     /** The text, optionally colored with any {@link Color.ColorLike}. Defaults to the secondary text color. */
+     text?: WidgetText;
+     /** An icon shown in front of the text. Color it with the image's `tintColor`. */
+     icon?: Image.ImageLike;
+     /** Shown when the accessory is hovered. */
+     tooltip?: string;
+ };
+
+ /**
+  * A reading at its time, for a {@link Widget.Charts.Item} that places its points by time.
+  */
+ declare type WidgetChartsPoint = {
+     /** When the reading was taken: a `Date`, or a timestamp in milliseconds since the Unix epoch, such as `Date.now()`. */
+     time: Date | number;
+     /** The reading, or `null` for none at this time, such as while a sensor was offline, which breaks the line until the next reading. NaN and Infinity are left out instead, joining the points around them, with a warning in development. */
+     value: number | null;
+ };
+
+ declare enum WidgetGaugesVariant {
+     /** A ring, around the gauge's icon if it has one, with the reading beside it. With an icon, the subtitle follows the reading and the title is in the tooltip, unless there's neither a reading nor a subtitle, when the title shows beside it; without one, the title follows the reading and the subtitle is in the tooltip. */
+     Ring = "ring",
+     /** An arc of ticks over the reading, with the title below and the subtitle in its tooltip. Dials don't show icons. */
+     Dial = "dial"
+ }
+
+ /**
+  * An item's identity and its own actions, which every template's items take: a list item, chart, gauge or stat.
+  */
+ declare type WidgetItemActionsProps = {
+     /** Stable identity within this widget. Do not use the array index. */
+     id: string;
+     /** Its first action runs on clicking the item, and on Enter when it's the only item on the visible page. */
+     actions?: ReactNode;
+ } | {
+     /** Optional identity for a display-only item. */
+     id?: string;
+     actions?: never;
+ };
+
+ /**
+  * Content in a list widget, like a {@link List.Item}.
+  */
+ declare type WidgetListItemProps = {
+     title: string;
+     /** Secondary text for the title: above it in `tiles`, and after it in `rows`. */
+     subtitle?: WidgetText;
+     /** Texts or icons beside the subtitle in `tiles`, or at the end of the row in `rows`. */
+     accessories?: WidgetAccessory[];
+     /** Use the image's `tintColor` to color the icon. Like `List.Item`'s, it can take a tooltip, shown on hovering the icon: `{ value, tooltip }`. */
+     icon?: Image.ImageLike | {
+         value: Image.ImageLike | undefined | null;
+         tooltip: string;
+     };
+ } & WidgetItemActionsProps;
+
+ declare enum WidgetListLayout {
+     /** One item per column, from one at the narrowest width to four at full width, with its subtitle and accessories above its title. */
+     Tiles = "tiles",
+     /** One line per item in columns of three: one column up to third width, two from half width and three from three-quarters. */
+     Rows = "rows"
+ }
+
+ declare interface WidgetProps {
+     /**
+      * Whether data is still loading. This prop is required so snapshot completion is explicit.
+      * A snapshot run finishes on its first render with `isLoading={false}`; keep this true until data is ready.
+      */
+     isLoading: boolean;
+     /**
+      * An {@link ActionPanel} for the whole widget. Its first action is the primary action.
+      * Callback actions, including open/copy actions, are supported. Push and form actions are not.
+      * Call the OAuth API from an action to sign in using Raycast's authorization view.
+      * Use {@link launchCommand} for navigation; the target command must be enabled.
+      */
+     actions?: ReactNode;
+ }
+
+ /**
+  * Text in a widget, optionally in a {@link Color}.
+  */
+ declare type WidgetText = string | {
+     value: string;
+     color?: Color.ColorLike;
+ };
 
  export declare namespace WindowManagement {
      /**

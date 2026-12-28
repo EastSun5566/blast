@@ -1,35 +1,35 @@
 # Raycast API coverage
 
-Denominator: the `@raycast/api@2.14.0` declarations. Evidence:
+Denominator: the `@raycast/api@2.18.1` declarations. Evidence:
 `// @covers` tags in `packages/**/*.test.ts(x)`. A parent is not implied covered
 by its children. Partial support is reported separately from covered.
 Proven aliases inherit descendant evidence from their targets (`via` in JSON).
 
-**Non-deprecated coverage: 1546/1546 covered (100.0%), 0 partial, 0 missing.**
-Deprecated: 944/944 covered (100.0%), 0 partial, 0 missing.
+**Non-deprecated coverage: 1630/1755 covered (92.9%), 0 partial, 125 missing.**
+Deprecated: 948/948 covered (100.0%), 0 partial, 0 missing.
 
 ## Totals
 
 | Status | Non-deprecated | Deprecated | All |
 | --- | --- | --- | --- |
-| covered | 1546 | 944 | 2490 |
+| covered | 1630 | 948 | 2578 |
 | partial | 0 | 0 | 0 |
-| missing | 0 | 0 | 0 |
+| missing | 125 | 0 | 125 |
 
 ## Totals by kind
 
 | Kind | Covered | Partial | Missing | Total |
 | --- | --- | --- | --- | --- |
-| namespace | 9 | 0 | 0 | 9 |
-| component | 116 | 0 | 0 | 116 |
+| namespace | 9 | 0 | 1 | 10 |
+| component | 116 | 0 | 12 | 128 |
 | function | 50 | 0 | 0 | 50 |
 | const | 21 | 0 | 0 | 21 |
 | class | 3 | 0 | 0 | 3 |
 | enum | 13 | 0 | 0 | 13 |
-| enum-member | 704 | 0 | 0 | 704 |
-| interface | 64 | 0 | 0 | 64 |
-| type | 179 | 0 | 0 | 179 |
-| property | 1307 | 0 | 0 | 1307 |
+| enum-member | 792 | 0 | 0 | 792 |
+| interface | 64 | 0 | 1 | 65 |
+| type | 179 | 0 | 16 | 195 |
+| property | 1307 | 0 | 95 | 1402 |
 | method | 24 | 0 | 0 | 24 |
 
 ## Top-level symbols
@@ -38,7 +38,7 @@ Children counts include all descendants, as covered/partial/total.
 
 | Symbol | Kind | Status | Children | Extensions |
 | --- | --- | --- | --- | --- |
-| `AI` | namespace | covered | 279/0/279 | 116 |
+| `AI` | namespace | covered | 282/0/282 | 116 |
 | `Action` | component | covered | 110/0/110 | 3033 |
 | `ActionPanel` | component | covered | 129/0/129 | 3070 |
 | `ActionPanelChildren` | type | covered | 0/0/0 | 0 |
@@ -97,7 +97,8 @@ Children counts include all descendants, as covered/partial/total.
 | `FormValue` | type | covered | 0/0/0 | 2 |
 | `FormValues` | interface | covered | 0/0/0 | 1 |
 | `Grid` | component | covered | 87/0/87 | 318 |
-| `Icon` | enum | covered | 478/0/478 | 2639 |
+| `HUDAction` | interface | missing | 0/0/2 | 0 |
+| `Icon` | enum | covered | 563/0/563 | 2639 |
 | `Image` | interface | covered | 21/0/21 | 495 |
 | `ImageLike` | type | covered | 5/0/5 | 2 |
 | `ImageMask` | enum | covered | 2/0/2 | 8 |
@@ -145,6 +146,7 @@ Children counts include all descendants, as covered/partial/total.
 | `Tool` | namespace | covered | 1/0/1 | 132 |
 | `TrashAction` | component | covered | 6/0/6 | 0 |
 | `TrashActionProps` | interface | covered | 5/0/5 | 0 |
+| `Widget` | namespace | missing | 0/0/121 | 0 |
 | `WindowManagement` | namespace | covered | 30/0/30 | 2 |
 | `allLocalStorageItems` | function | covered | 0/0/0 | 1 |
 | `captureException` | function | covered | 0/0/0 | 43 |

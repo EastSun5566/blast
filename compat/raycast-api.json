@@ -1,36 +1,36 @@
 {
-  "version": "2.14.0",
+  "version": "2.18.1",
   "totals": {
     "all": {
-      "covered": 2490,
+      "covered": 2578,
       "partial": 0,
-      "missing": 0,
-      "total": 2490
+      "missing": 125,
+      "total": 2703
     },
     "nonDeprecated": {
-      "covered": 1546,
+      "covered": 1630,
       "partial": 0,
-      "missing": 0,
-      "total": 1546
+      "missing": 125,
+      "total": 1755
     },
     "deprecated": {
-      "covered": 944,
+      "covered": 948,
       "partial": 0,
       "missing": 0,
-      "total": 944
+      "total": 948
     },
     "kinds": {
       "namespace": {
         "covered": 9,
         "partial": 0,
-        "missing": 0,
-        "total": 9
+        "missing": 1,
+        "total": 10
       },
       "component": {
         "covered": 116,
         "partial": 0,
-        "missing": 0,
-        "total": 116
+        "missing": 12,
+        "total": 128
       },
       "function": {
         "covered": 50,
@@ -57,28 +57,28 @@
         "total": 13
       },
       "enum-member": {
-        "covered": 704,
+        "covered": 792,
         "partial": 0,
         "missing": 0,
-        "total": 704
+        "total": 792
       },
       "interface": {
         "covered": 64,
         "partial": 0,
-        "missing": 0,
-        "total": 64
+        "missing": 1,
+        "total": 65
       },
       "type": {
         "covered": 179,
         "partial": 0,
-        "missing": 0,
-        "total": 179
+        "missing": 16,
+        "total": 195
       },
       "property": {
         "covered": 1307,
         "partial": 0,
-        "missing": 0,
-        "total": 1307
+        "missing": 95,
+        "total": 1402
       },
       "method": {
         "covered": 24,
@@ -1090,6 +1090,14 @@
       "weight": 0
     },
     {
+      "path": "AI.Model.OpenAI_GPT-6.3_Astra",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "AI.Model.OpenAI_GPT-6_Astra",
       "status": "covered",
       "tests": [
@@ -1458,6 +1466,14 @@
       "weight": 0
     },
     {
+      "path": "AI.Model.Vercel_GLM-5.4",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "AI.Model.Vercel_Gemma_4_31B",
       "status": "covered",
       "tests": [
@@ -1515,6 +1531,14 @@
     },
     {
       "path": "AI.Model.Vercel_Muse_Ember",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "AI.Model.Vercel_Muse_Ember_1.1",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
@@ -11704,6 +11728,24 @@
       "weight": 138
     },
     {
+      "path": "HUDAction",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "HUDAction.onAction",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "HUDAction.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
       "path": "Icon",
       "status": "covered",
       "tests": [
@@ -11824,6 +11866,14 @@
       "weight": 195
     },
     {
+      "path": "Icon.AppWindowActive",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.AppWindowGrid2x2",
       "status": "covered",
       "tests": [
@@ -11862,6 +11912,30 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 56
+    },
+    {
+      "path": "Icon.Archive",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.ArrowCircleClockwise",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.ArrowCircleCounterclockwise",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.ArrowClockwise",
@@ -11928,12 +12002,28 @@
       "weight": 6
     },
     {
+      "path": "Icon.ArrowLeftRight",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.ArrowNe",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 51
+    },
+    {
+      "path": "Icon.ArrowReturn",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.ArrowRight",
@@ -11960,6 +12050,14 @@
       "weight": 12
     },
     {
+      "path": "Icon.ArrowRightSidebar",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.ArrowUp",
       "status": "covered",
       "tests": [
@@ -11984,6 +12082,22 @@
       "weight": 10
     },
     {
+      "path": "Icon.ArrowUpDown",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.ArrowsCompressWidth",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.ArrowsContract",
       "status": "covered",
       "tests": [
@@ -12000,6 +12114,22 @@
       "weight": 13
     },
     {
+      "path": "Icon.ArrowsExpandWidth",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.ArrowsLeftRight",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.AtSymbol",
       "status": "covered",
       "tests": [
@@ -12008,12 +12138,36 @@
       "weight": 24
     },
     {
+      "path": "Icon.Avocado",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Backpack",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.BandAid",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 3
+    },
+    {
+      "path": "Icon.Bank",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.BankNote",
@@ -12038,6 +12192,14 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 17
+    },
+    {
+      "path": "Icon.Barrier",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.BathTub",
@@ -12070,6 +12232,14 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 6
+    },
+    {
+      "path": "Icon.Bed",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Bell",
@@ -12184,6 +12354,54 @@
       "weight": 158
     },
     {
+      "path": "Icon.Brain",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Branch",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.BranchToChild",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.BranchToParent",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Branched",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Briefcase",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Brush",
       "status": "covered",
       "tests": [
@@ -12280,6 +12498,14 @@
       "weight": 25
     },
     {
+      "path": "Icon.CardsStacked",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Cart",
       "status": "covered",
       "tests": [
@@ -12318,6 +12544,14 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 579
+    },
+    {
+      "path": "Icon.CheckDouble",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.CheckList",
@@ -12680,6 +12914,14 @@
       "weight": 6
     },
     {
+      "path": "Icon.DashedBorder",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.DeleteDocument",
       "status": "covered",
       "tests": [
@@ -12712,6 +12954,14 @@
       "weight": 7
     },
     {
+      "path": "Icon.DocsStacked",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Document",
       "status": "covered",
       "tests": [
@@ -12736,6 +12986,14 @@
       "weight": 397
     },
     {
+      "path": "Icon.DragHandle",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Droplets",
       "status": "covered",
       "tests": [
@@ -12750,6 +13008,14 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 45
+    },
+    {
+      "path": "Icon.Earphones",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.EditShape",
@@ -12904,6 +13170,14 @@
       "weight": 71
     },
     {
+      "path": "Icon.Find",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Finder",
       "status": "covered",
       "tests": [
@@ -13024,6 +13298,14 @@
       "weight": 20
     },
     {
+      "path": "Icon.GitBranch",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Glasses",
       "status": "covered",
       "tests": [
@@ -13038,6 +13320,22 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 678
+    },
+    {
+      "path": "Icon.Globe02",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Globe03",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Goal",
@@ -13062,6 +13360,14 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 108
+    },
+    {
+      "path": "Icon.HardDriveXMark",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Hashtag",
@@ -13160,12 +13466,36 @@
       "weight": 10
     },
     {
+      "path": "Icon.Important02",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Important03",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Info",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 207
+    },
+    {
+      "path": "Icon.Info02",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Italics",
@@ -13190,6 +13520,30 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 36
+    },
+    {
+      "path": "Icon.LabFlask",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Lamp",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Lamp2",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Layers",
@@ -13272,6 +13626,14 @@
       "weight": 27
     },
     {
+      "path": "Icon.Livestream02",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.LivestreamDisabled",
       "status": "covered",
       "tests": [
@@ -13328,12 +13690,44 @@
       "weight": 10
     },
     {
+      "path": "Icon.Luggage",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Macbook",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.MagnifyingGlass",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 528
+    },
+    {
+      "path": "Icon.MagnifyingGlassMinus",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.MagnifyingGlassPlus",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Male",
@@ -13368,6 +13762,14 @@
       "weight": 21
     },
     {
+      "path": "Icon.Medal",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.MedicalSupport",
       "status": "covered",
       "tests": [
@@ -13398,6 +13800,22 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 1
+    },
+    {
+      "path": "Icon.Menu",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.MenuSmall",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Message",
@@ -14392,6 +14810,22 @@
       "weight": 6
     },
     {
+      "path": "Icon.OpenInWindow",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.PaintRoller",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Paperclip",
       "status": "covered",
       "tests": [
@@ -14432,12 +14866,28 @@
       "weight": 7
     },
     {
+      "path": "Icon.Paw",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Pencil",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 602
+    },
+    {
+      "path": "Icon.PencilSquare",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Person",
@@ -14512,6 +14962,22 @@
       "weight": 68
     },
     {
+      "path": "Icon.PizzaSlice",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Plant",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Play",
       "status": "covered",
       "tests": [
@@ -14582,6 +15048,22 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 18
+    },
+    {
+      "path": "Icon.Pointer",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Popcorn",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Power",
@@ -14744,6 +15226,14 @@
       "weight": 3
     },
     {
+      "path": "Icon.Robot",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Rocket",
       "status": "covered",
       "tests": [
@@ -14800,12 +15290,44 @@
       "weight": 94
     },
     {
+      "path": "Icon.SettingsSlider",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Shield",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 57
+    },
+    {
+      "path": "Icon.Shield02",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Shield03",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Shield04",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.ShortParagraph",
@@ -14848,6 +15370,14 @@
       "weight": 13
     },
     {
+      "path": "Icon.Signal1Of3",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Signal2",
       "status": "covered",
       "tests": [
@@ -14856,12 +15386,36 @@
       "weight": 14
     },
     {
+      "path": "Icon.Signal2Of3",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Signal3",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 20
+    },
+    {
+      "path": "Icon.Signal3Of3",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Signature",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Snippets",
@@ -15056,12 +15610,36 @@
       "weight": 148
     },
     {
+      "path": "Icon.StarFilled",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Stars",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 159
+    },
+    {
+      "path": "Icon.StarsSquare",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Stethoscope",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Stop",
@@ -15192,6 +15770,14 @@
       "weight": 212
     },
     {
+      "path": "Icon.TestTube",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Text",
       "status": "covered",
       "tests": [
@@ -15278,6 +15864,14 @@
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 3
+    },
+    {
+      "path": "Icon.TrafficCone",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.Train",
@@ -15384,6 +15978,14 @@
       "weight": 104
     },
     {
+      "path": "Icon.Video2",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.VideoDisabled",
       "status": "covered",
       "tests": [
@@ -15456,6 +16058,30 @@
       "weight": 8
     },
     {
+      "path": "Icon.Wind0",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Wind1",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.Wind2",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Window",
       "status": "covered",
       "tests": [
@@ -15464,12 +16090,108 @@
       "weight": 92
     },
     {
+      "path": "Icon.WindowBottomCenter",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowBottomLeft",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowBottomRight",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowCenter",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowLayout",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowMiddleLeft",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowMiddleRight",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowTopCenter",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowTopLeft",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WindowTopRight",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
       "path": "Icon.Windsock",
       "status": "covered",
       "tests": [
         "packages/runtime/src/api/enums.generated.test.ts"
       ],
       "weight": 2
+    },
+    {
+      "path": "Icon.Wrench",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
+    },
+    {
+      "path": "Icon.WrenchDisabled",
+      "status": "covered",
+      "tests": [
+        "packages/runtime/src/api/enums.generated.test.ts"
+      ],
+      "weight": 0
     },
     {
       "path": "Icon.WrenchScrewdriver",
@@ -20742,6 +21464,738 @@
       ],
       "weight": 0,
       "via": "Action.Trash.Props"
+    },
+    {
+      "path": "Widget",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Accessory",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Accessory.icon",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Accessory.text",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Accessory.tooltip",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.accessories",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.color",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.end",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.id",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.max",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.min",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.points",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.referenceLine",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.start",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Item.Props.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Point",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Point.time",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Point.value",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Props.children",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Charts.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.EmptyState",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.EmptyState.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.EmptyState.Props.subtitle",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.EmptyState.Props.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.color",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.fraction",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.icon",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.id",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.isStale",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.subtitle",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.tooltip",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Item.Props.value",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Props.children",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Props.variant",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Gauges.Variant",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.accessories",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.icon",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.icon.tooltip",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.icon.value",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.id",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.subtitle",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Item.Props.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Layout",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Props.children",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.List.Props.layout",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.children",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.appIcon",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.artist",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.artwork",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.duration",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.isPlaying",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.observedAt",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.position",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.media.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.onNext",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.onPrevious",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Media.Props.onTogglePlayback",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.color",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.fraction",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.id",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.isStale",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.tooltip",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Item.Props.value",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Props.children",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Stats.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Status",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Status.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Status.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Status.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Status.Props.subtitle",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Status.Props.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Text",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Text.color",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Text.value",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.actions",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.children",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.color",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.duration",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.endsAt",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.isLoading",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.pausedAt",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.startedAt",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.subtitle",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
+    },
+    {
+      "path": "Widget.Timer.Props.title",
+      "status": "missing",
+      "tests": [],
+      "weight": 0
     },
     {
       "path": "WindowManagement",
