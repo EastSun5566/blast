@@ -21,6 +21,7 @@ import {
   type DependencyInstallStatus,
   type DependencyInstaller,
 } from "./install-dependencies.ts";
+import { withAppChoices, withApplications } from "./app-preferences.ts";
 import { createPreferenceStore } from "./preferences.ts";
 import type { RuntimePool } from "./runtime-pool.ts";
 import { startCommand, type InheritEnv, type StartOptions } from "./session.ts";
@@ -347,9 +348,16 @@ function createRaycastExtensionHandle(
     }
     // The bundle cache owns the build (`<dataDir>/bundles/`); nothing to remove.
     ensureOpen();
+    const handlers = { ...engineHandlers(), ...options.handlers, ...launchOptions.handlers };
     const session = await startCommand({
       ...bundled,
-      preferences: prefs.values,
+      // Merged here, so that the name of a missing default app does not get through.
+      preferenceDefaults: {},
+      preferences: await withApplications(
+        preferenceFields(extension.preferences, command.preferences),
+        { ...bundled.preferenceDefaults, ...prefs.values },
+        handlers,
+      ),
       dataDir,
       ...(launchOptions.argumentValues === undefined
         ? {}
@@ -362,10 +370,7 @@ function createRaycastExtensionHandle(
         : { launchContext: launchOptions.launchContext }),
       ...(options.inheritEnv === undefined ? {} : { inheritEnv: options.inheritEnv }),
       ...(runtimePool === undefined ? {} : { runtimePool }),
-      broker: createSessionBroker(
-        { extensionName: bundled.extensionName, dataDir },
-        { handlers: { ...engineHandlers(), ...options.handlers, ...launchOptions.handlers } },
-      ),
+      broker: createSessionBroker({ extensionName: bundled.extensionName, dataDir }, { handlers }),
     });
     let stopping: Promise<void> | undefined;
     const opened = {
@@ -436,7 +441,14 @@ function createRaycastExtensionHandle(
           }),
         ),
     },
-    preferences: stored.preferences,
+    async preferences(name: string, scope?: "extension" | "command") {
+      const read = await stored.preferences(name, scope);
+      const [forExtension, forCommand, missing] = await withAppChoices(
+        [read.extension, read.command, read.missing],
+        { ...engineHandlers(), ...options.handlers },
+      );
+      return { ...read, extension: forExtension!, command: forCommand!, missing: missing! };
+    },
     savePreferences: stored.savePreferences,
     launch(name: string, launchOptions?: ExtensionLaunchOptions) {
       const pending = launch(name, launchOptions);

@@ -15,7 +15,7 @@ import {
   type ExtensionHandle,
   type ExtensionLaunchOptions,
 } from "./extension.ts";
-import type { ExtensionCommand, ExtensionManifest } from "./extension-manifest.ts";
+import type { ExtensionCommand } from "./extension-manifest.ts";
 
 export type LaunchFlowOptions = {
   /** Platform and appearance of the prompt views. */
@@ -115,11 +115,11 @@ export function startLaunchFlow(
     void running?.close();
   };
 
-  const configure = async (manifest: ExtensionManifest, command: ExtensionCommand) => {
-    const { values } = await handle.preferences(commandName, options.configureScope);
+  const configure = async (command: ExtensionCommand) => {
+    const stored = await handle.preferences(commandName, options.configureScope);
     const sections = [
-      { title: "Extension", fields: manifest.preferences },
-      { title: "Command", fields: command.preferences },
+      { title: "Extension", fields: stored.extension },
+      { title: "Command", fields: stored.command },
     ].filter(
       (section) =>
         section.fields.length &&
@@ -138,7 +138,7 @@ export function startLaunchFlow(
       })),
       values: initial(
         sections.flatMap((section) => section.fields),
-        values,
+        stored.values,
       ),
     };
     prompt.form(form);
@@ -161,7 +161,7 @@ export function startLaunchFlow(
     const command = manifest.commands.find((candidate) => candidate.name === commandName);
     if (!command) throw new Error(`Unknown extension command: ${commandName}`);
     if (options.configure) {
-      await configure(manifest, command);
+      await configure(command);
       return undefined;
     }
     let argumentValues = { ...options.launch?.argumentValues };

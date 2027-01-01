@@ -35,3 +35,16 @@ test("preference fields apply defaults, command overrides, deduplicate, and dete
     missingPreferences(preferenceFields(extension, command), {}).map((field) => field.name),
   ).toEqual(["required"]);
 });
+
+const appField = (value: unknown) =>
+  parsePreferences([{ name: "app", type: "appPicker", default: value }])[0]!;
+
+test("a default may differ per platform", () => {
+  const isWindows = process.platform === "win32";
+  expect(appField({ macOS: "Terminal", Windows: "wt" }).default).toBe(
+    isWindows ? "wt" : "Terminal",
+  );
+  expect(appField({ [isWindows ? "macOS" : "Windows"]: "other" }).default).toBeUndefined();
+  for (const value of [{ linux: "foot" }, ["Terminal"], { macOS: {}, Windows: {} }])
+    expect(() => appField(value)).toThrow('Preference "app" needs a scalar "default"');
+});

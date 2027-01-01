@@ -80,6 +80,14 @@ function initial(field: PromptField, values: PromptValues): PromptValue {
   return "";
 }
 
+/** The choices of a field. An app field has them only where apps can be listed. */
+function choices(field: PromptField) {
+  const data = field.data ?? [];
+  return field.type === "appPicker" && !field.required
+    ? [{ title: "None", value: "" }, ...data]
+    : data;
+}
+
 function fieldNode(field: PromptField, value: PromptValue, error: string): SceneNode {
   const common = {
     id: field.key,
@@ -89,7 +97,8 @@ function fieldNode(field: PromptField, value: PromptValue, error: string): Scene
     ...(error ? { error } : {}),
     onChange: handler(`${SET}${field.key}`),
   };
-  switch (field.type) {
+  const isList = field.type === "appPicker" && !!field.data?.length;
+  switch (isList ? "dropdown" : field.type) {
     case "checkbox":
       return node("Form.Checkbox", field.key, {
         ...common,
@@ -101,7 +110,7 @@ function fieldNode(field: PromptField, value: PromptValue, error: string): Scene
         "Form.Dropdown",
         field.key,
         { ...common, value: String(value) },
-        (field.data ?? []).map((option) =>
+        choices(field).map((option) =>
           node("Form.Dropdown.Item", `${field.key}:${option.value}`, option),
         ),
       );

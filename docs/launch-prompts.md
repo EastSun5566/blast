@@ -10,7 +10,7 @@ session id immediately and streams these views:
    fields hide their value) and all command arguments; field ids are the
    preference name or `argument:<name>`. Each field includes `required`, and
    `info` while focused. `primary`/`submit` validates required fields
-   (`error: "Required"`), saves preferences, and continues; `back` ends the
+   (`error: "Required"`; an app is chosen from `applications.list`), saves preferences, and continues; `back` ends the
    session (`session.exited`, code 0).
 2. While dependencies install, a `feedback.toast` with style `animated`
    (`message` is the installer's latest line). A failed install shows a

@@ -22,6 +22,17 @@ const PREFERENCE_TYPES = [
   "directory",
 ];
 
+/** `{ "macOS": ..., "Windows": ... }` stands for the value of this platform. */
+function platformDefault(value: unknown): unknown {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return value;
+  const byPlatform = value as Record<string, unknown>;
+  if (!("macOS" in byPlatform || "Windows" in byPlatform)) return value;
+  // Raycast has no Linux; a Unix default fits it better than a Windows one.
+  const isWindows =
+    (globalThis as { process?: { platform?: string } }).process?.platform === "win32";
+  return byPlatform[isWindows ? "Windows" : "macOS"];
+}
+
 export function parsePreferences(value: unknown, at = "Preferences"): Preference[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error(`${at} must be an array`);
@@ -29,7 +40,8 @@ export function parsePreferences(value: unknown, at = "Preferences"): Preference
     if (typeof item !== "object" || item === null || Array.isArray(item))
       throw new Error(`${at} entry ${index + 1} must be an object`);
     const declared = item as Record<string, unknown>;
-    const { name, type, default: fallback, description, placeholder, label } = declared;
+    const { name, type, description, placeholder, label } = declared;
+    const fallback = platformDefault(declared.default);
     if (typeof name !== "string" || !name) throw new Error(`${at} entry ${index + 1} needs a name`);
     if (typeof type !== "string" || !PREFERENCE_TYPES.includes(type))
       throw new Error(

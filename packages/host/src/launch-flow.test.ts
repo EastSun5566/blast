@@ -7,6 +7,7 @@ import {
   createEngine,
   preferenceFile,
   startLaunchFlow,
+  type CapabilityHandler,
   type DependencyInstaller,
   type Session,
 } from "./index.ts";
@@ -21,6 +22,7 @@ afterEach(async () => {
 async function setup(
   edit: (manifest: Record<string, unknown>) => void,
   installer?: DependencyInstaller,
+  handlers?: Record<string, CapabilityHandler>,
 ) {
   const root = await mkdtemp(join(tmpdir(), "blast-flow-"));
   const extensionDir = join(root, "extension");
@@ -32,7 +34,11 @@ async function setup(
   const manifest = JSON.parse(await readFile(file, "utf8"));
   edit(manifest);
   await writeFile(file, JSON.stringify(manifest));
-  const engine = createEngine({ dataDir, ...(installer ? { installer } : {}) });
+  const engine = createEngine({
+    dataDir,
+    ...(installer ? { installer } : {}),
+    ...(handlers ? { handlers } : {}),
+  });
   cleanups.push(async () => {
     await engine.close();
     await rm(root, { recursive: true, force: true });
@@ -222,4 +228,36 @@ test("launch flow: an unknown command rejects", async () => {
   await expect(startLaunchFlow(handle, "nope", { views }).opened).rejects.toThrow(
     "Unknown extension command",
   );
+});
+
+test("launch flow: an app is chosen from a list and reaches the command as an Application", async () => {
+  const app = { name: "Foot", path: "/apps/foot.desktop" };
+  const { handle } = await setup(
+    (manifest) => {
+      manifest.preferences = [
+        { name: "terminal", type: "appPicker", title: "Terminal", required: true },
+        { name: "editor", type: "appPicker", title: "Editor", default: "Gone" },
+      ];
+    },
+    undefined,
+    { "applications.list": () => [app, { name: "Alacritty", path: "/apps/alacritty.desktop" }] },
+  );
+  const settings = startLaunchFlow(handle, "index", { views, configure: true });
+  const all = await until(settings, isForm);
+  expect(all.form?.fields.map((field) => [field.type, field.options?.[0]?.title])).toEqual([
+    ["Form.Dropdown", "Alacritty"],
+    ["Form.Dropdown", "None"],
+  ]);
+  settings.cancel();
+
+  const flow = startLaunchFlow(handle, "index", { views });
+  await until(flow, isForm);
+  flow.input({ type: "setValue", id: "terminal", value: "foot" });
+  flow.input({ type: "optionChoose" });
+  flow.input({ type: "submit" });
+  const opened = await flow.opened;
+  const text = await sceneText(opened!);
+  expect(text).toContain("/apps/foot.desktop");
+  expect(text).not.toContain("Gone");
+  await opened!.close();
 });

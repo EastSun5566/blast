@@ -43,7 +43,9 @@ requests `applications.default`. `captureException` and `captureMemorySnapshot`
 emit runtime logs without network reporting.
 
 Manifest preference defaults reach `getPreferenceValues()`, overridden by
-command defaults and caller-supplied values. The engine's launch prompt and TUI
+command defaults and caller-supplied values; a default may differ per platform
+(`{ "macOS": ..., "Windows": ... }`, Linux takes the first). An `appPicker` value
+is an `Application` found through `applications.list`, absent if not installed. The engine's launch prompt and TUI
 save preferences in `<dataDir>/preferences/<encoded-name>.json` (plaintext, mode
 0600). `preferences.open` is denied by the engine unless the embedder handles it
 (the TUI returns to the root and opens Configure; `blast run` answers and
