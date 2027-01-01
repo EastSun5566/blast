@@ -111,6 +111,17 @@ test("typing filters, ranks and keeps or resets the selection", () => {
   expect(controller.view().search.placeholder).toBe("Search…");
 });
 
+test("typing selects the best match unless the user has selected an item", () => {
+  const items = [item("x", { title: "Flexible" }), item("y", { title: "Flex" })];
+  const controller = ready("Linux", scene(list({}, ...items)));
+  controller.input({ type: "search", text: "fl" });
+  const before = controller.view();
+  controller.input({ type: "search", text: "flex" });
+  const view = controller.view();
+  expect(view.rows[0]!.id).not.toBe(before.rows[0]!.id);
+  expect(view.selectedId).toBe(view.rows[0]!.id);
+});
+
 test("extension-owned search forwards immediately, or throttled through schedule and tick", () => {
   const plain = createController({ platform: "Linux" });
   plain.scene(scene(list({ onSearchTextChange: h("find") }, item("a"), item("b"))));

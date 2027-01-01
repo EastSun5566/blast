@@ -318,6 +318,8 @@ export function createController(options: ControllerOptions): Controller {
   const form = createFormController();
   let searchText = "";
   let selectedId: string | null = null;
+  /** Whether the user selected an item of this list; until then it is the first. */
+  let userSelected = false;
   let previousSelection: string | null | undefined;
   // A selection the extension controls (`selectedItemId`) only changes when it
   // echoes the request back, so a request waits here and is reported once.
@@ -443,6 +445,7 @@ export function createController(options: ControllerOptions): Controller {
     panelQuery = "";
     panelIndex = 0;
     selectedId = null;
+    userSelected = false;
     previousSelection = undefined;
     pendingSelection = undefined;
     menuPath = [];
@@ -591,6 +594,7 @@ export function createController(options: ControllerOptions): Controller {
   }
 
   function choose(out: ControllerResult, view: Base, target: string | null) {
+    userSelected = true;
     if (view.list?.props.selectedItemId == null) {
       selectedId = target;
       return;
@@ -718,6 +722,8 @@ export function createController(options: ControllerOptions): Controller {
       case "search": {
         if (level !== "base" || isMenu(view) || searchText === action.text) return;
         searchText = action.text;
+        // Enter has to open the best match, not one that was the first before.
+        if (!userSelected) selectedId = null;
         clearSearchRequested = false;
         const value = searchDispatch(view.list, action.text);
         pendingSearch = value ? action.text : undefined;
