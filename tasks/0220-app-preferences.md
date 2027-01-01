@@ -1,7 +1,7 @@
 ---
 id: "0220"
 title: App preferences and per-platform defaults
-status: doing
+status: review
 milestone: M24
 depends: []
 ---
@@ -35,8 +35,15 @@ extension as an `Application`, and a manifest may give a default per platform.
 ## Handoff
 
 ```
-Branch/commit:
-Verify:
+Branch/commit: feat/dazzling-brahmagupta-nhx6k6 @ b16496a
+Verify: PASS (format ok, lint ok, typecheck ok, compat ok, protocol ok, mac-fixtures ok, workflow ok, test ok)
 Done:
+- App fields are dropdowns of `applications.list`, stored as a path.
+- Commands get an `Application`; names, bundle IDs and paths are understood.
+- Per-platform defaults; Linux takes the macOS one.
 Not done / risks:
+- Not reviewed by a second agent yet.
+- A required field whose default app is not installed does not ask again; the
+  command then gets no value.
+- The sweep was not run again, so `compat/SWEEP.md` still counts the 13 failures.
 ```
