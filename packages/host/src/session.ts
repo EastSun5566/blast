@@ -57,8 +57,21 @@ export type StartOptions = Omit<BundledCommand, "bundleMs"> & {
 };
 
 // Variables a Node program needs to behave normally. Everything else in the
-// host environment (tokens, credentials) is withheld from extension code.
-const INHERITED_ENV = ["PATH", "HOME", "USER", "LANG", "LC_ALL", "TZ", "TMPDIR", "TEMP", "TMP"];
+// host environment (tokens, credentials, also those in a proxy's address) is
+// withheld from extension code.
+const INHERITED_ENV = [
+  "PATH",
+  "HOME",
+  "USER",
+  "LANG",
+  "LC_ALL",
+  "TZ",
+  "TMPDIR",
+  "TEMP",
+  "TMP",
+  "NODE_EXTRA_CA_CERTS",
+  "NODE_USE_SYSTEM_CA",
+];
 
 /**
  * Variables an embedder opts in to beyond {@link runtimeEnvironment}'s

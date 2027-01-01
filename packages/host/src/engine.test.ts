@@ -259,6 +259,16 @@ async function logged(opened: Awaited<ReturnType<ExtensionHandle["launch"]>>) {
   }
 }
 
+test("extensions trust the certificates that the user trusts, and get no proxy address", () => {
+  const source = {
+    NODE_EXTRA_CA_CERTS: "/company.pem",
+    NODE_USE_SYSTEM_CA: "1",
+    HTTPS_PROXY: "http://user:password@proxy",
+  };
+  const { HTTPS_PROXY: _, ...passed } = source;
+  expect(runtimeEnvironment(source)).toEqual(passed);
+});
+
 test("inheritEnv reaches commands only when the embedder opts in", async () => {
   const root = await mkdtemp(join(tmpdir(), "blast-env-"));
   const extensionDir = join(root, "extension");

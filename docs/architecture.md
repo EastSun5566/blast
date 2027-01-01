@@ -83,7 +83,8 @@ populated before import (`appearance` defaults to `"dark"`, `textSize` to
 (warmed with `--prewarm` on `engine.root()`, keyed by `(nodePath, env)`, claimed
 once and never reused, bypassed on explicit `env`, killed on `engine.close()`;
 decision 0019). Commands see only an allowlisted env (`PATH`, `HOME`, `USER`,
-`LANG`, `LC_ALL`, `TZ`, `TMPDIR`, `TEMP`, `TMP`) unless `inheritEnv` opts in.
+`LANG`, `LC_ALL`, `TZ`, `TMPDIR`, `TEMP`, `TMP`, `NODE_EXTRA_CA_CERTS`,
+`NODE_USE_SYSTEM_CA`) unless `inheritEnv` opts in.
 
 Handlers resolve engine → extension → launch, then session-scoped storage,
 OAuth tokens, and own-provider AI win. Unregistered capabilities are denied
