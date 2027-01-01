@@ -167,6 +167,8 @@ export function startLaunchFlow(
     let argumentValues = { ...options.launch?.argumentValues };
     let installed = false;
     let installNow = false;
+    /** Imports that an install was tried for. */
+    const tried = new Set<string>();
     for (;;) {
       if (cancelled) return undefined;
       const { missing, values } = await handle.preferences(commandName);
@@ -204,7 +206,7 @@ export function startLaunchFlow(
       }
 
       const status = await handle.dependencies.check();
-      if (!installed && (installNow || (status.unresolved.length > 0 && status.installable))) {
+      if (installNow || (!installed && status.unresolved.length > 0 && status.installable)) {
         prompt.status({
           title: command.title,
           toast: { style: "animated", title: "Installing dependencies", message: "" },
@@ -250,12 +252,14 @@ export function startLaunchFlow(
         if (error instanceof MissingLaunchValuesError) continue;
         if (!(error instanceof DependenciesRequiredError)) throw error;
         // The bundle found an import the check did not: install once, then show why it still fails.
-        if (error.installable && !installed) {
+        if (error.installable && error.unresolved.some((name) => !tried.has(name))) {
+          for (const name of error.unresolved) tried.add(name);
           installNow = true;
           continue;
         }
         if (await failure("Missing dependencies", error.message)) {
           installed = false;
+          tried.clear();
           continue;
         }
         return undefined;

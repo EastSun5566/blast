@@ -52,6 +52,7 @@ reports, and fixes. New scope needs a decision-log entry first.
 - [ ] 0217 Sweep triage: every failure classified; upstream-bug candidates listed
 - [ ] 0219 Structured view fields for graphical clients (before 3.0 freezes views)
 - [ ] 0220 App preferences as `Application`, per-platform defaults
+- [ ] 0221 Undeclared locked packages install; native modules fail when called
 - [ ] 0218 Release `3.0.0`: freeze criteria, release notes, maintenance routine
 
 ## Later (not scheduled)

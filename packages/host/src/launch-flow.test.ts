@@ -261,3 +261,54 @@ test("launch flow: an app is chosen from a list and reaches the command as an Ap
   expect(text).not.toContain("Gone");
   await opened!.close();
 });
+
+const importing = (name: string) =>
+  `import "declared"; import value from "${name}"; import { List } from "@raycast/api"; export default () => <List navigationTitle={value} />;`;
+const developmentOnly = (version: string) => ({ version, dev: true });
+
+test("launch flow: an undeclared import is installed as the lockfile pins it", async () => {
+  const asked: Record<string, string>[] = [];
+  const installer: DependencyInstaller = async ({ cwd }) => {
+    const { dependencies } = JSON.parse(await readFile(join(cwd, "package.json"), "utf8"));
+    asked.push(dependencies);
+    for (const name of Object.keys(dependencies)) {
+      const dir = join(cwd, "node_modules", name);
+      await mkdir(dir, { recursive: true });
+      await writeFile(join(dir, "package.json"), JSON.stringify({ name, version: "1.0.0" }));
+      await writeFile(join(dir, "index.js"), 'module.exports = "Engine fixture";');
+    }
+  };
+  const { handle, extensionDir } = await setup((manifest) => {
+    manifest.dependencies = { declared: "1" };
+    manifest.commands = ["index", "other", "lost"].map((name) => ({ name, mode: "view" }));
+  }, installer);
+  await writeFile(join(extensionDir, "src/index.tsx"), importing("tool"));
+  await writeFile(join(extensionDir, "src/other.tsx"), importing("helper"));
+  await writeFile(join(extensionDir, "src/lost.tsx"), importing("nowhere"));
+  const packages = {
+    "": {},
+    "node_modules/tool": developmentOnly("1.2.3"),
+    "node_modules/helper": developmentOnly("4.5.6"),
+  };
+  await writeFile(join(extensionDir, "package-lock.json"), JSON.stringify({ packages }));
+
+  for (const command of ["index", "other"]) {
+    const opened = await startLaunchFlow(handle, command, { views }).opened;
+    expect(await sceneText(opened!)).toContain("Engine fixture");
+    await opened!.close();
+  }
+  expect(asked).toEqual([
+    { declared: "1" },
+    { declared: "1", tool: "1.2.3" },
+    { declared: "1", tool: "1.2.3", helper: "4.5.6" },
+  ]);
+  // Both are still there for the first command.
+  const again = await startLaunchFlow(handle, "index", { views }).opened;
+  await again!.close();
+  expect(asked).toHaveLength(3);
+
+  const lost = startLaunchFlow(handle, "lost", { views });
+  const view = await until(lost, toast("failure"));
+  expect(view.feedback.toast?.message).toContain("nowhere");
+  lost.cancel();
+});

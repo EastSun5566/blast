@@ -12,7 +12,8 @@ Status: accepted 2026-10-18; absorbs 0008 and 0012
 2. Lean installs happen outside the extension from its lockfile with npm
    `--omit=dev --omit=peer --ignore-scripts --no-audit --no-fund`. Supplied
    runtime packages are stripped from lockfiles; required peer repairs are
-   bounded. Installs are keyed by extension manifest and lockfile and may be
+   bounded. An import that only the lockfile knows (a development tool's package)
+   is installed at its locked version when a bundle misses it (0221). Installs are keyed by extension manifest and lockfile and may be
    removed at any time. Corpus smoke remains offline and allowlist-only.
 3. The shared fallback uses exact pinned versions and a bounded disk budget.
    Selection follows imported rank and portability filters; native addons,

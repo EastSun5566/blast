@@ -212,9 +212,11 @@ class BundleContainment {
   }
 }
 
+const NATIVE_MODULE = "blast-native-module";
+
 function dependencyPolicy(
   missing: Set<string>,
-  nativeModules: Set<string>,
+  nativeModules: Set<string> | undefined,
   shared: SharedDependencies | undefined,
   installed?: string,
   installedPackages = new Set<string>(),
@@ -225,6 +227,10 @@ function dependencyPolicy(
   return {
     name: "blast-dependencies",
     setup(builder) {
+      builder.onLoad({ filter: /.*/, namespace: NATIVE_MODULE }, ({ path }) => ({
+        contents: nativeModuleStub(path),
+        loader: "js",
+      }));
       builder.onResolve({ filter: /.*/ }, async (args) => {
         if (args.pluginData === "blast-resolving") return;
         const specifier = args.path;
@@ -233,6 +239,7 @@ function dependencyPolicy(
         if (isNodeBuiltin(specifier)) return { path: specifier, external: true };
         const bare = !specifier.startsWith(".") && !isAbsolute(specifier);
         if (bare && /^(?:swift|rust):/.test(specifier)) {
+          if (!nativeModules) return { path: specifier, namespace: NATIVE_MODULE };
           nativeModules.add(specifier);
           return { errors: [{ text: `Blast does not provide native module ${specifier}` }] };
         }
@@ -377,7 +384,26 @@ export type BundleOptions = {
   cacheDir?: string;
   /** `false` keeps resolution allowlist-only, as corpus reports need (decision 0002). */
   installedDependencies?: boolean;
+  /**
+   * `fail` (default) rejects an import of a Swift or Rust module. `throw` lets
+   * the command run until it calls one: many use them on one platform only, or
+   * have another way.
+   */
+  nativeModules?: "fail" | "throw";
 };
+
+/** An import whose every named export is a function that rejects. */
+function nativeModuleStub(specifier: string): string {
+  const message = JSON.stringify(`Native modules are not supported in Blast: ${specifier}`);
+  // esbuild copies own properties at import, but keeps the prototype.
+  return `module.exports = Object.create(new Proxy({}, {
+    get: (_, name) =>
+      typeof name === "string" && name !== "then" && name !== "__esModule"
+        ? async () => { throw new Error(${message}); }
+        : undefined,
+  }));`;
+}
+
 /** One `commands[].arguments` entry from an extension manifest. */
 export type CommandArgument = {
   name: string;
@@ -610,6 +636,7 @@ async function bundleEntryWithSignal(
           manifest: manifestRaw,
           aliases: aliases ?? null,
           install: install ?? null,
+          nativeModules: options.nativeModules ?? "fail",
         },
       )
     : undefined;
@@ -651,7 +678,7 @@ async function bundleEntryWithSignal(
       plugins: [
         dependencyPolicy(
           missing,
-          nativeModules,
+          options.nativeModules === "throw" ? undefined : nativeModules,
           shared,
           install && !install.needed ? install.directory : undefined,
           installedPackages,
@@ -691,8 +718,10 @@ async function bundleEntryWithSignal(
     }
     if (nativeModules.size) throw new NativeModuleError(nativeModules);
     if (missing.size) throw new MissingDependencyError(missing);
-    for (const input of Object.keys(bundled.metafile.inputs))
+    for (const input of Object.keys(bundled.metafile.inputs)) {
+      if (input.startsWith(`${NATIVE_MODULE}:`)) continue;
       inputs.push(resolve(extensionDir, input));
+    }
     // After tree shaking utils' monolithic entry, remove unused named imports
     // so Node does not try to link shim symbols the command never uses.
     const output = await transform(bundled.outputFiles[0]!.text, {

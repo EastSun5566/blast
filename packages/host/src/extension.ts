@@ -18,6 +18,7 @@ import {
 import {
   checkExtensionDependencies,
   installExtensionDependencies,
+  lockedVersions,
   type DependencyInstallStatus,
   type DependencyInstaller,
 } from "./install-dependencies.ts";
@@ -264,6 +265,17 @@ function createRaycastExtensionHandle(
     queue = next.catch(() => {});
     return next;
   };
+  /** Imported packages that the manifest does not declare but the lockfile pins. */
+  const undeclared = new Set<string>();
+  const canInstall = async (names: string[]) => {
+    const { dependencies = {} } = JSON.parse(await readFile(manifestPath, "utf8")) as {
+      dependencies?: Record<string, unknown>;
+    };
+    const others = names.filter((name) => !Object.hasOwn(dependencies, name));
+    const locked = await lockedVersions(extensionDir, others);
+    for (const name of Object.keys(locked)) undeclared.add(name);
+    return others.every((name) => Object.hasOwn(locked, name));
+  };
   const launch = async (name: string, launchOptions: ExtensionLaunchOptions = {}) => {
     ensureOpen();
     await queue;
@@ -280,6 +292,7 @@ function createRaycastExtensionHandle(
     if (dependencyStatus.unresolved.length && installDependencies) {
       await installExtensionDependencies({
         ...dependencyOptions,
+        undeclared: [...undeclared],
         ...(options.installer ? { installer: options.installer } : {}),
         ...(launchOptions.onDependencyLog ? { onLog: launchOptions.onDependencyLog } : {}),
       });
@@ -305,6 +318,7 @@ function createRaycastExtensionHandle(
         dataDir,
         // Reused by the next launch, in this process or another (decision 0016).
         cacheDir: join(dataDir, "bundles"),
+        nativeModules: "throw",
         ...(timeoutMs === undefined ? {} : { timeoutMs }),
         ...(launchOptions.signal === undefined ? {} : { signal: launchOptions.signal }),
       });
@@ -313,23 +327,15 @@ function createRaycastExtensionHandle(
       bundled = await bundle();
     } catch (error) {
       if (!(error instanceof MissingDependencyError)) throw error;
-      const declared = new Set(
-        Object.keys(
-          (
-            JSON.parse(await readFile(join(extensionDir, "package.json"), "utf8")) as {
-              dependencies?: Record<string, unknown>;
-            }
-          ).dependencies ?? {},
-        ),
-      );
       const status = {
         unresolved: error.packages,
-        installable: error.packages.every((packageName) => declared.has(packageName)),
+        installable: await canInstall(error.packages),
         pinned: (await checkExtensionDependencies(dependencyOptions)).pinned,
       };
       if (!installDependencies || !status.installable) throw new DependenciesRequiredError(status);
       await installExtensionDependencies({
         ...dependencyOptions,
+        undeclared: [...undeclared],
         ...(options.installer ? { installer: options.installer } : {}),
         ...(launchOptions.onDependencyLog ? { onLog: launchOptions.onDependencyLog } : {}),
       });
@@ -339,7 +345,7 @@ function createRaycastExtensionHandle(
         if (retryError instanceof MissingDependencyError) {
           throw new DependenciesRequiredError({
             unresolved: retryError.packages,
-            installable: retryError.packages.every((packageName) => declared.has(packageName)),
+            installable: await canInstall(retryError.packages),
             pinned: status.pinned,
           });
         }
@@ -436,6 +442,7 @@ function createRaycastExtensionHandle(
         serialize(() =>
           installExtensionDependencies({
             ...dependencyOptions,
+            undeclared: [...undeclared],
             ...installOptions,
             ...(options.installer ? { installer: options.installer } : {}),
           }),

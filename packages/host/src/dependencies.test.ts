@@ -89,6 +89,34 @@ test("Swift and Rust native imports fail with NATIVE_MODULE", async () => {
   } satisfies Partial<NativeModuleError>);
 });
 
+test("with nativeModules: throw, a command runs until it calls one", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "blast-native-stub-"));
+  directories.push(dir);
+  await mkdir(join(dir, "src"));
+  await writeFile(
+    join(dir, "package.json"),
+    JSON.stringify({ name: "native-module", commands: [{ name: "index", mode: "no-view" }] }),
+  );
+  await writeFile(
+    join(dir, "src/index.ts"),
+    `import { list as named } from "rust:../rust";
+     import * as all from "swift:../swift";
+     export const ways = [named, all.list, async () => (await import("swift:../swift")).list()];`,
+  );
+  const options = { extensionDir: dir, command: "index", cacheDir: join(dir, "cache") };
+  const { entry } = await bundleCommand({ ...options, nativeModules: "throw" });
+  const { ways } = (await import(entry)) as { ways: (() => Promise<unknown>)[] };
+  const errors = await Promise.all(ways.map((way) => way().catch((error: Error) => error.message)));
+  const message = "Native modules are not supported in Blast: ";
+  expect(errors).toEqual([
+    `${message}rust:../rust`,
+    `${message}swift:../swift`,
+    `${message}swift:../swift`,
+  ]);
+  // The build for a launch must not answer for one that should fail.
+  await expect(bundleCommand(options)).rejects.toMatchObject({ code: "NATIVE_MODULE" });
+});
+
 test("Node #imports aliases are not reported as npm missing dependencies", async () => {
   const dir = await mkdtemp(join(tmpdir(), "blast-hash-import-"));
   directories.push(dir);

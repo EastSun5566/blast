@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { loadSharedDependencies, type SharedDependencyLoader } from "./dependencies.ts";
+import { valid } from "semver";
 import { requiredPeerAdditions, supplied } from "./install-peers.ts";
 import { defaultDataDir } from "./storage.ts";
 
@@ -83,7 +84,26 @@ async function inputs(options: DependencyInstallOptions) {
     (await optionalFile(join(directory, "peer-additions.json"))) ?? "{}",
   );
   const key = installKey(baseKey, additions);
-  return { manifest, dependencies, extensionDir, lock, key, baseKey, directory };
+  return { manifest, dependencies, extensionDir, lock, key, baseKey, directory, additions };
+}
+
+/**
+ * The version of a package that only the lockfile knows, such as one that a
+ * development tool brought. An extension that imports it still works where it
+ * was built with a full install.
+ */
+export async function lockedVersions(
+  extensionDir: string,
+  names: string[],
+): Promise<Record<string, string>> {
+  const lock = await optionalFile(join(extensionDir, "package-lock.json"));
+  const { packages = {}, dependencies = {} } = lock === undefined ? {} : JSON.parse(lock);
+  const versions: Record<string, string> = {};
+  for (const name of names) {
+    const version = (packages[`node_modules/${name}`] ?? dependencies[name])?.version;
+    if (typeof version === "string" && valid(version)) versions[name] = version;
+  }
+  return versions;
 }
 
 function installKey(baseKey: string, additions: Record<string, string>): string {
@@ -127,9 +147,12 @@ export async function installExtensionDependencies(
   options: DependencyInstallOptions & {
     installer?: DependencyInstaller;
     onLog?: (message: string) => void;
+    /** Imported packages that the manifest does not declare; installed as locked. */
+    undeclared?: string[];
   },
 ): Promise<DependencyInstallStatus> {
   const input = await inputs(options);
+  const undeclared = await lockedVersions(input.extensionDir, options.undeclared ?? []);
   const status = {
     directory: input.directory,
     key: input.key,
@@ -138,7 +161,8 @@ export async function installExtensionDependencies(
     unresolved: [],
     installable: true,
   };
-  if ((await optionalFile(join(input.directory, "key"))) === input.key) {
+  const isCurrent = (await optionalFile(join(input.directory, "key"))) === input.key;
+  if (isCurrent && Object.keys(undeclared).every((name) => name in input.additions)) {
     options.onLog?.("Dependencies are up to date.");
     return status;
   }
@@ -156,6 +180,12 @@ export async function installExtensionDependencies(
         ];
       }),
   );
+  // Another command may have needed the earlier ones.
+  const additions: Record<string, string> = {
+    ...(isCurrent ? input.additions : {}),
+    ...undeclared,
+  };
+  Object.assign(dependencies, additions);
   await rm(input.directory, { recursive: true, force: true });
   await mkdir(input.directory, { recursive: true });
   try {
@@ -212,7 +242,6 @@ export async function installExtensionDependencies(
         ...(options.onLog ? { onLog: options.onLog } : {}),
       });
     if (Object.keys(dependencies).length) await install();
-    const additions: Record<string, string> = {};
     for (let pass = 0; pass < 2; pass++) {
       const peers = await requiredPeerAdditions(input.directory, input.lock, options.onLog);
       let changed = false;
