@@ -23,7 +23,11 @@ Status: accepted 2026-10-18; absorbs 0008 and 0012
    typed `missing_dependencies` result with unresolved/installable/pinned data.
    Installation is explicit per launch (`installDependencies: true`); an engine
    or serve `auto` policy may make that the default, while `false` overrides it.
-5. Installed dependency code still runs only in the command child. The policy
+5. `swift:` packages (Raycast's SwiftPM plugins) compile with the user's Xcode
+   when dependencies install, from a copy, into `<dataDir>/swift/`. A failed
+   build rejects the calls and waits for the next explicit install. Elsewhere,
+   and for `rust:`, calls reject (0221, 0225).
+6. Installed dependency code still runs only in the command child. The policy
    is not a sandbox, and no extension source is modified.
 
 ## Why

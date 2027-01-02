@@ -22,6 +22,35 @@
   "kind": "menu-bar",
   "loading": false,
   "menuBar": {
+    "entries": [
+      {
+        "entries": [
+          {
+            "disabled": false,
+            "entries": [
+              {
+                "disabled": false,
+                "iconLabel": "",
+                "id": "1",
+                "kind": "item",
+                "shortcut": "",
+                "subtitle": "",
+                "title": "Click",
+                "tooltip": ""
+              }
+            ],
+            "iconLabel": "",
+            "id": "2",
+            "kind": "submenu",
+            "title": "More"
+          }
+        ],
+        "id": "3",
+        "kind": "section",
+        "title": "Tools"
+      }
+    ],
+    "iconLabel": "",
     "loading": false,
     "path": [],
     "rows": [

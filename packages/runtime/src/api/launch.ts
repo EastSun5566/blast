@@ -1,6 +1,6 @@
 // `launchCommand` and the props a command receives on launch. The declarations
-// are `LaunchProps`, `LaunchOptions` and `LaunchType`; Blast always launches
-// user initiated (background scheduling is out of scope, task 0028).
+// are `LaunchProps`, `LaunchOptions` and `LaunchType`. Blast does not schedule:
+// the client launches a command again after the manifest's `interval`.
 import type { FormValues } from "./form.ts";
 import type { JsonValue } from "../reconciler/index.ts";
 import { requestCapability } from "./capability.ts";

@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from "react";
 import { copy, paste, type ClipboardContent } from "./clipboard.ts";
 import { requestCapability } from "./capability.ts";
+import { followDeeplink } from "./deeplink.ts";
 import { useNavigation } from "./navigation.ts";
 import { SubmitForm } from "./form.ts";
 import { ActionStyle, DatePickerType_2, Icon } from "./enums.generated.ts";
@@ -159,7 +160,7 @@ export function OpenInBrowser(props: OpenInBrowserProps) {
     title: title ?? "Open in Browser",
     icon: icon ?? Icon.Globe,
     onAction: async () => {
-      await requestCapability("open.url", { url });
+      if (!(await followDeeplink(url))) await requestCapability("open.url", { url });
       onOpen?.(url);
     },
   });

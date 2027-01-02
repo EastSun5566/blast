@@ -33,6 +33,9 @@ export type SceneNode = {
 /** How the host expects the command to run. */
 export type CommandMode = "view" | "no-view" | "menu-bar" | "model-provider";
 
+/** Who started a command: the user, or the client's schedule and other commands. */
+export type CommandLaunchType = "userInitiated" | "background";
+
 export type InitCommand = {
   extension: string;
   name: string;
@@ -42,6 +45,8 @@ export type InitCommand = {
   arguments?: Record<string, string>;
   /** The `launchCommand({ context })` payload of this launch, if any. */
   launchContext?: Record<string, JsonValue>;
+  /** Default: `"userInitiated"`. */
+  launchType?: CommandLaunchType;
   /** Search text supplied when invoking a fallback command. */
   fallbackText?: string;
   /** A stored `Form` draft for this command, read by the host before launch. */
@@ -299,6 +304,12 @@ function readTextSize(value: unknown, path: string): "medium" | "large" {
   fail(path, 'expected one of "medium" | "large"');
 }
 
+function readLaunchType(value: unknown, path: string): CommandLaunchType {
+  const launchType = readString(value, path);
+  if (launchType === "userInitiated" || launchType === "background") return launchType;
+  fail(path, 'expected one of "userInitiated" | "background"');
+}
+
 function readCommand(value: unknown, path: string): InitCommand {
   const object = readObject(value, path);
   checkKeys(object, path, [
@@ -308,6 +319,7 @@ function readCommand(value: unknown, path: string): InitCommand {
     "mode",
     "arguments",
     "launchContext",
+    "launchType",
     "fallbackText",
     "draftValues",
   ]);
@@ -327,6 +339,9 @@ function readCommand(value: unknown, path: string): InitCommand {
     ...(launchContext === undefined
       ? {}
       : { launchContext: readJsonObject(launchContext, keyPath(path, "launchContext")) }),
+    ...(object["launchType"] === undefined
+      ? {}
+      : { launchType: readLaunchType(object["launchType"], keyPath(path, "launchType")) }),
     ...(object["fallbackText"] === undefined
       ? {}
       : { fallbackText: readString(object["fallbackText"], keyPath(path, "fallbackText")) }),

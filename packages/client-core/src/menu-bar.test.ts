@@ -3,7 +3,15 @@
 // @covers MenuBarExtra.Props.isLoading
 import { expect, test } from "bun:test";
 import type { HandlerRef, SceneMessage, SceneNode } from "@blastlauncher/protocol";
-import { MENU_BAR_START, menuBarStep, menuBarView, menuRows, menuShortcut } from "./menu-bar.ts";
+import {
+  MENU_BAR_START,
+  menuBarStep,
+  menuBarView,
+  menuClick,
+  menuEntries,
+  menuRows,
+  menuShortcut,
+} from "./menu-bar.ts";
 
 const node = (
   id: string,
@@ -113,4 +121,47 @@ test("menuShortcut finds an enabled item by its platform shortcut", () => {
   expect(menuShortcut(menu(), { name: "s", ctrl: true }, "Linux")?.id).toBe("solo");
   expect(menuShortcut(menu(), { name: "x", ctrl: true })).toBeUndefined();
   expect(menuShortcut(node("l", "List"), { name: "s", ctrl: true })).toBeUndefined();
+});
+
+test("menuEntries is the whole menu, and menuClick reaches any item in it", () => {
+  const alternate = node("slot", "Slot", { name: "alternate" }, [
+    node("other", "MenuBarExtra.Item", { title: "Other", onAction: { $handler: "other" } }),
+  ]);
+  const root = menu();
+  root.children[2]!.children.push(alternate);
+  root.children.push(
+    node("none", "MenuBarExtra.Submenu", { title: "None" }),
+    node("empty", "MenuBarExtra.Section", { title: "Empty" }),
+  );
+  const [tools, separator, solo, none, ...rest] = menuEntries(root, "macOS");
+  expect(tools).toMatchObject({
+    kind: "section",
+    title: "Tools",
+    entries: [
+      {
+        kind: "submenu",
+        title: "More",
+        disabled: false,
+        entries: [{ kind: "item", id: "click", iconLabel: "→", disabled: false }],
+      },
+      { kind: "item", id: "off", disabled: true },
+    ],
+  });
+  expect(separator).toEqual({ kind: "separator", id: "sep" });
+  expect(solo).toMatchObject({
+    shortcut: "⌘S",
+    keys: { key: "s", modifiers: ["meta"] },
+    alternate: { kind: "item", id: "other", title: "Other" },
+  });
+  expect(none).toMatchObject({ kind: "submenu", disabled: true, entries: [] });
+  expect(rest).toEqual([]);
+  expect(menuEntries(undefined)).toEqual([]);
+
+  expect(menuClick(root, "click")?.args).toEqual([{ type: "left-click" }]);
+  expect(menuClick(root, "other", "right-click")).toMatchObject({
+    node: "other",
+    handler: "other",
+    args: [{ type: "right-click" }],
+  });
+  for (const id of ["off", "sub", "gone"]) expect(menuClick(root, id)).toBeUndefined();
 });

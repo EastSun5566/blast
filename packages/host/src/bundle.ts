@@ -27,6 +27,14 @@ import {
   type SharedDependencyLoader,
 } from "./dependencies.ts";
 import { defaultNodePath } from "./session.ts";
+import { defaultDataDir } from "./storage.ts";
+import {
+  readSwiftModule,
+  swiftModulesState,
+  swiftModuleSource,
+  swiftSources,
+  type SwiftModule,
+} from "./swift-modules.ts";
 import { loadTsconfigAliases } from "./tsconfig-paths.ts";
 import { parsePreferences, preferenceDefaults } from "@blastlauncher/protocol/preference-fields";
 export {
@@ -213,6 +221,9 @@ class BundleContainment {
 }
 
 const NATIVE_MODULE = "blast-native-module";
+const SWIFT_MODULE = "blast-swift-module";
+/** Finds the build of the Swift package in a directory, or why there is none. */
+type SwiftModules = (packageDir: string) => ReturnType<typeof readSwiftModule>;
 
 function dependencyPolicy(
   missing: Set<string>,
@@ -222,13 +233,18 @@ function dependencyPolicy(
   installedPackages = new Set<string>(),
   aliases?: Awaited<ReturnType<typeof loadTsconfigAliases>>,
   containment?: BundleContainment,
+  swiftModules?: SwiftModules,
 ): Plugin {
   const dependencyFiles = new Set<string>();
   return {
     name: "blast-dependencies",
     setup(builder) {
-      builder.onLoad({ filter: /.*/, namespace: NATIVE_MODULE }, ({ path }) => ({
-        contents: nativeModuleStub(path),
+      builder.onLoad({ filter: /.*/, namespace: NATIVE_MODULE }, ({ path, pluginData }) => ({
+        contents: nativeModuleStub(path, pluginData as string | undefined),
+        loader: "js",
+      }));
+      builder.onLoad({ filter: /.*/, namespace: SWIFT_MODULE }, ({ pluginData }) => ({
+        contents: swiftModuleSource(pluginData as SwiftModule),
         loader: "js",
       }));
       builder.onResolve({ filter: /.*/ }, async (args) => {
@@ -239,7 +255,14 @@ function dependencyPolicy(
         if (isNodeBuiltin(specifier)) return { path: specifier, external: true };
         const bare = !specifier.startsWith(".") && !isAbsolute(specifier);
         if (bare && /^(?:swift|rust):/.test(specifier)) {
-          if (!nativeModules) return { path: specifier, namespace: NATIVE_MODULE };
+          const packageDir = resolve(args.resolveDir, specifier.slice(specifier.indexOf(":") + 1));
+          const built = specifier.startsWith("swift:")
+            ? await swiftModules?.(packageDir)
+            : undefined;
+          if (built && "module" in built)
+            return { path: packageDir, namespace: SWIFT_MODULE, pluginData: built.module };
+          if (!nativeModules)
+            return { path: specifier, namespace: NATIVE_MODULE, pluginData: built?.error };
           nativeModules.add(specifier);
           return { errors: [{ text: `Blast does not provide native module ${specifier}` }] };
         }
@@ -387,14 +410,19 @@ export type BundleOptions = {
   /**
    * `fail` (default) rejects an import of a Swift or Rust module. `throw` lets
    * the command run until it calls one: many use them on one platform only, or
-   * have another way.
+   * have another way. A Swift module that was built (see swift-modules.ts)
+   * works either way.
    */
   nativeModules?: "fail" | "throw";
 };
 
 /** An import whose every named export is a function that rejects. */
-function nativeModuleStub(specifier: string): string {
-  const message = JSON.stringify(`Native modules are not supported in Blast: ${specifier}`);
+function nativeModuleStub(specifier: string, reason?: string): string {
+  const message = JSON.stringify(
+    reason === undefined
+      ? `Native modules are not supported in Blast: ${specifier}`
+      : `${specifier} is not built: ${reason}`,
+  );
   // esbuild copies own properties at import, but keeps the prototype.
   return `module.exports = Object.create(new Proxy({}, {
     get: (_, name) =>
@@ -616,7 +644,8 @@ async function bundleEntryWithSignal(
         " (a sparse checkout that only has package.json? fetch the whole extension directory)",
     );
   const useCache = Boolean(options.cacheDir && !options.outDir && !options.sharedDependencies);
-  const [shared, aliases, install, realExtDir, bundler] = await Promise.all([
+  const dataDir = resolve(options.dataDir ?? defaultDataDir());
+  const [shared, aliases, install, realExtDir, bundler, swift] = await Promise.all([
     abortable(loadSharedDependencies(options.sharedDependencies), signal),
     loadTsconfigAliases(extensionDir),
     options.installedDependencies === false
@@ -624,6 +653,7 @@ async function bundleEntryWithSignal(
       : checkExtensionDependencies(options),
     useCache ? realpath(extensionDir) : Promise.resolve(extensionDir),
     useCache ? bundlerFingerprint() : Promise.resolve(""),
+    swiftModulesState(extensionDir, dataDir),
   ]);
   for (const warning of aliases?.warnings ?? []) console.warn(warning);
   const cache = useCache
@@ -637,6 +667,7 @@ async function bundleEntryWithSignal(
           aliases: aliases ?? null,
           install: install ?? null,
           nativeModules: options.nativeModules ?? "fail",
+          swift,
         },
       )
     : undefined;
@@ -684,6 +715,11 @@ async function bundleEntryWithSignal(
           installedPackages,
           aliases,
           containment,
+          async (packageDir) => {
+            const built = await readSwiftModule({ extensionDir, packageDir, dataDir });
+            if (built) inputs.push(...(await swiftSources(packageDir)));
+            return built;
+          },
         ),
       ],
       logLevel: "silent",
@@ -719,7 +755,7 @@ async function bundleEntryWithSignal(
     if (nativeModules.size) throw new NativeModuleError(nativeModules);
     if (missing.size) throw new MissingDependencyError(missing);
     for (const input of Object.keys(bundled.metafile.inputs)) {
-      if (input.startsWith(`${NATIVE_MODULE}:`)) continue;
+      if (input.startsWith(`${NATIVE_MODULE}:`) || input.startsWith(`${SWIFT_MODULE}:`)) continue;
       inputs.push(resolve(extensionDir, input));
     }
     // After tree shaking utils' monolithic entry, remove unused named imports
@@ -788,7 +824,7 @@ function bundlerFingerprint(): Promise<string> {
   const suffix = extname(new URL(import.meta.url).pathname);
   return (bundlerPrint ??= Promise.all([
     loadEsbuild().then((mod) => `esbuild ${mod.version}`),
-    ...["bundle", "dependencies", "tsconfig-paths"].map(async (name) => {
+    ...["bundle", "dependencies", "swift-modules", "tsconfig-paths"].map(async (name) => {
       const info = await stat(new URL(`./${name}${suffix}`, import.meta.url), {
         bigint: true,
       }).catch(() => undefined);

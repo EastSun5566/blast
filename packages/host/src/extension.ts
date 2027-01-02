@@ -19,19 +19,26 @@ import {
   checkExtensionDependencies,
   installExtensionDependencies,
   lockedVersions,
-  type DependencyInstallStatus,
   type DependencyInstaller,
+  type DependencyInstallStatus,
 } from "./install-dependencies.ts";
 import { withAppChoices, withApplications } from "./app-preferences.ts";
 import { createPreferenceStore } from "./preferences.ts";
 import type { RuntimePool } from "./runtime-pool.ts";
 import { startCommand, type InheritEnv, type StartOptions } from "./session.ts";
 import { defaultDataDir, type StorageItems } from "./storage.ts";
+import {
+  buildSwiftModule,
+  findSwiftPackages,
+  readSwiftModule,
+  xcodeSwiftBuilder,
+  type SwiftBuilder,
+} from "./swift-modules.ts";
 import type { CapabilityHandler } from "./broker.ts";
 
 export type ExtensionLaunchOptions = Pick<
   StartOptions,
-  "argumentValues" | "launchContext" | "fallbackText"
+  "argumentValues" | "launchContext" | "launchType" | "fallbackText"
 > & {
   /** Install unresolved manifest dependencies before bundling this launch. */
   installDependencies?: boolean;
@@ -77,6 +84,8 @@ export type OpenExtensionOptions = {
   extensionDir: string;
   dataDir?: string;
   installer?: DependencyInstaller;
+  /** Compiles `swift:` imports. Default: the user's Xcode on macOS, else none. */
+  swiftBuilder?: SwiftBuilder | undefined;
   handlers?: Record<string, CapabilityHandler>;
   watcher?: ExtensionWatcherFactory;
   debounce?: DebounceScheduler;
@@ -276,6 +285,26 @@ function createRaycastExtensionHandle(
     for (const name of Object.keys(locked)) undeclared.add(name);
     return others.every((name) => Object.hasOwn(locked, name));
   };
+  const swiftBuilder = "swiftBuilder" in options ? options.swiftBuilder : xcodeSwiftBuilder;
+  /** Packages that this machine can compile but has not tried to. */
+  const unbuiltSwift = async () => {
+    const unbuilt: string[] = [];
+    for (const packageDir of swiftBuilder ? await findSwiftPackages(extensionDir) : [])
+      if (!(await readSwiftModule({ extensionDir, packageDir, dataDir }))) unbuilt.push(packageDir);
+    return unbuilt;
+  };
+  // One that fails says so when a command calls it: many have another way.
+  const buildSwift = async (retry: boolean, onLog?: (message: string) => void) => {
+    for (const packageDir of swiftBuilder ? await findSwiftPackages(extensionDir) : [])
+      await buildSwiftModule({
+        extensionDir,
+        packageDir,
+        dataDir,
+        builder: swiftBuilder!,
+        retry,
+        ...(onLog ? { onLog } : {}),
+      });
+  };
   const launch = async (name: string, launchOptions: ExtensionLaunchOptions = {}) => {
     ensureOpen();
     await queue;
@@ -310,6 +339,8 @@ function createRaycastExtensionHandle(
     )
       throw new DependenciesRequiredError(dependencyStatus);
     ensureOpen();
+    if (installDependencies && (await unbuiltSwift()).length)
+      await serialize(() => buildSwift(false, launchOptions.onDependencyLog));
     const timeoutMs = launchOptions.timeoutMs ?? options.timeoutMs;
     const bundle = () =>
       bundleCommand({
@@ -374,6 +405,7 @@ function createRaycastExtensionHandle(
       ...(launchOptions.launchContext === undefined
         ? {}
         : { launchContext: launchOptions.launchContext }),
+      ...(launchOptions.launchType === undefined ? {} : { launchType: launchOptions.launchType }),
       ...(options.inheritEnv === undefined ? {} : { inheritEnv: options.inheritEnv }),
       ...(runtimePool === undefined ? {} : { runtimePool }),
       broker: createSessionBroker({ extensionName: bundled.extensionName, dataDir }, { handlers }),
@@ -437,16 +469,22 @@ function createRaycastExtensionHandle(
       return unsubscribe;
     },
     dependencies: {
-      check: () => serialize(() => checkExtensionDependencies(dependencyOptions)),
+      check: () =>
+        serialize(async (): Promise<DependencyInstallStatus> => ({
+          ...(await checkExtensionDependencies(dependencyOptions)),
+          swift: await unbuiltSwift(),
+        })),
       install: (installOptions: { onLog?: (message: string) => void } = {}) =>
-        serialize(() =>
-          installExtensionDependencies({
+        serialize(async () => {
+          const installed = await installExtensionDependencies({
             ...dependencyOptions,
             undeclared: [...undeclared],
             ...installOptions,
             ...(options.installer ? { installer: options.installer } : {}),
-          }),
-        ),
+          });
+          await buildSwift(true, installOptions.onLog);
+          return installed;
+        }),
     },
     async preferences(name: string, scope?: "extension" | "command") {
       const read = await stored.preferences(name, scope);

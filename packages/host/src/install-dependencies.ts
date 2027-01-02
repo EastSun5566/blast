@@ -21,6 +21,8 @@ export type DependencyInstallStatus = {
   unresolved: string[];
   /** Whether the manifest declares every unresolved package and can be installed. */
   installable: boolean;
+  /** Swift packages that an install would compile on this machine. */
+  swift?: string[];
 };
 export type DependencyInstaller = (request: {
   command: string;

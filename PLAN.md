@@ -55,6 +55,8 @@ reports, and fixes. New scope needs a decision-log entry first.
 - [ ] 0221 Undeclared locked packages install; native modules fail when called
 - [ ] 0222 Extension code trusts the user's extra certificates
 - [ ] 0223 Typing selects the best match
+- [ ] 0224 Background launches, whole menus and deeplinks for native clients
+- [ ] 0225 Swift parts of extensions compile with the user's Xcode
 - [ ] 0218 Release `3.0.0`: freeze criteria, release notes, maintenance routine
 
 ## Later (not scheduled)

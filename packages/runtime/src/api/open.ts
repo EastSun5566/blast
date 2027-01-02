@@ -4,6 +4,7 @@
 // denied unless granted.
 import type { JsonValue } from "../reconciler/index.ts";
 import { requestCapability } from "./capability.ts";
+import { followDeeplink } from "./deeplink.ts";
 
 /** `Application` from the declarations. */
 export interface Application {
@@ -51,5 +52,6 @@ export async function open(target: string, application?: Application | string): 
   const params: Record<string, JsonValue> = url ? { url: target } : { path: target };
   const requested = applicationParam(application);
   if (requested !== undefined) params.application = requested;
+  if (requested === undefined && (await followDeeplink(target))) return;
   await requestCapability(url ? "open.url" : "open.path", params);
 }

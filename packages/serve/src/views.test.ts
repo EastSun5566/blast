@@ -700,3 +700,47 @@ test("protocol 2 streams full view then patches, honors resync, skips no-ops, an
   await noScenes.request("engine.shutdown");
   expect(await noScenes.exited).toBe(0);
 }, 30_000);
+
+const menuCommand = `
+  import { environment, LaunchType, MenuBarExtra, showHUD, type LaunchProps } from "@raycast/api";
+  import { useEffect, useState } from "react";
+  export default function Command({ fallbackText, launchType }: LaunchProps) {
+    const [loading, setLoading] = useState(true);
+    useEffect(() => setLoading(false), []);
+    if (fallbackText === "none") return null;
+    const background = environment.launchType === LaunchType.Background && launchType === "background";
+    return <MenuBarExtra icon="icon.png" title={background ? "refreshed" : "opened"} isLoading={loading}>
+      <MenuBarExtra.Submenu title="More">
+        <MenuBarExtra.Item title="Greet" onAction={(event) => showHUD("Hello " + event.type)} />
+      </MenuBarExtra.Submenu>
+    </MenuBarExtra>;
+  }
+`;
+
+test("a menu-bar command runs in the background, sends its whole menu and takes clicks", async () => {
+  const c = await client();
+  await c.hello([], { platform: "macOS" });
+  const extension = await viewExtension(c, menuCommand);
+  const launch = async (params: object) =>
+    (await c.request("extension.launch", { extension, command: "index", ...params })).result
+      .session as string;
+  const session = await launch({ launchType: "background" });
+  const ready = await c.waitSessionView(session, (view) => view.menuBar?.loading === false);
+  expect(ready.view).toMatchObject({
+    kind: "menu-bar",
+    menuBar: {
+      title: "refreshed",
+      iconSource: { kind: "file", path: join(c.dir, "views/assets/icon.png") },
+      entries: [{ kind: "submenu", title: "More", entries: [{ kind: "item", title: "Greet" }] }],
+    },
+  });
+  const [{ id }] = ready.view.menuBar.entries[0].entries;
+  await c.request("session.input", { session, input: { type: "menuAction", id } });
+  const greeted = await c.waitSessionView(session, (view) => view.feedback.hud !== null);
+  expect(greeted.view.feedback.hud.title).toBe("Hello left-click");
+
+  // A command that returns null wants its item gone, which is not "still loading".
+  const empty = await launch({ fallbackText: "none" });
+  const gone = await c.waitSessionView(empty);
+  expect(gone.view).toMatchObject({ kind: "empty", loading: false, menuBar: null });
+}, 20_000);

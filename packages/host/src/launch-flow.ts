@@ -206,7 +206,9 @@ export function startLaunchFlow(
       }
 
       const status = await handle.dependencies.check();
-      if (installNow || (!installed && status.unresolved.length > 0 && status.installable)) {
+      const incomplete =
+        (status.unresolved.length > 0 && status.installable) || !!status.swift?.length;
+      if (installNow || (!installed && incomplete)) {
         prompt.status({
           title: command.title,
           toast: { style: "animated", title: "Installing dependencies", message: "" },

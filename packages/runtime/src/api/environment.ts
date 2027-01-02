@@ -65,8 +65,6 @@ export const environment: Environment = {
   isDevelopment: false,
   appearance: "dark",
   textSize: "medium",
-  // Blast only launches commands the user initiated; a background launch is
-  // out of scope (task 0028).
   launchType: LaunchType.UserInitiated,
   commandName: "",
   // The deprecated aliases mirror their replacements from the start.
@@ -81,7 +79,12 @@ export const environment: Environment = {
  */
 export function setEnvironment(
   values: InitEnvironment,
-  command: { name: string; mode: CommandMode; launchContext?: LaunchContext },
+  command: {
+    name: string;
+    mode: CommandMode;
+    launchContext?: LaunchContext;
+    launchType?: LaunchTypeValue;
+  },
 ): void {
   availableAPIs = values.availableAPIs ?? [];
   environment.extensionName = values.extensionName;
@@ -97,6 +100,7 @@ export function setEnvironment(
   environment.commandName = values.commandName;
   environment.theme = values.appearance;
   environment.commandMode = command.mode;
+  environment.launchType = command.launchType ?? LaunchType.UserInitiated;
   if (command.launchContext === undefined) delete environment.launchContext;
   else environment.launchContext = command.launchContext;
 }

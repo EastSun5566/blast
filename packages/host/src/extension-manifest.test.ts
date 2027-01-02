@@ -97,3 +97,24 @@ test("missingRequired lists unfilled required argument names", () => {
   expect(missingRequired(args, { query: "hi" })).toEqual(["secret"]);
   expect(missingRequired(args, { query: "hi", secret: "", choice: "one" })).toEqual(["secret"]);
 });
+
+const owner = (fields: object) => parseManifest({ name: "ext", commands: [], ...fields }).owner;
+
+test("parseManifest reads what a client needs for schedules and deeplinks", () => {
+  const interval = (value: unknown, mode = "no-view") =>
+    command({ interval: value, mode }).interval;
+  expect(interval("30s")).toBe(30);
+  expect(interval("10m")).toBe(600);
+  expect(interval("12h")).toBe(43_200);
+  expect(interval(" 1d ", "menu-bar")).toBe(86_400);
+  // Raycast's least; a view has nobody to show itself to.
+  expect(interval("1s")).toBe(10);
+  expect(interval("10m", "view")).toBeUndefined();
+  for (const wrong of ["", "10", "m", "1.5h", 10, undefined])
+    expect(interval(wrong)).toBeUndefined();
+  expect(command({ disabledByDefault: true }).disabledByDefault).toBe(true);
+  expect(command()).not.toHaveProperty("disabledByDefault");
+  expect(owner({ author: "ada" })).toBe("ada");
+  expect(owner({ author: "ada", owner: "acme" })).toBe("acme");
+  expect(owner({})).toBeUndefined();
+});

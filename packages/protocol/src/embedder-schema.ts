@@ -70,6 +70,8 @@ const OPTIONAL_KEYS: Partial<Record<keyof EmbedderParams, readonly string[]>> = 
   "extension.launch": [
     "argumentValues",
     "launchContext",
+    "launchType",
+    "fallbackText",
     "bundleTimeoutMs",
     "installDependencies",
     "prompts",
@@ -98,6 +100,8 @@ const PARAMS: Record<keyof EmbedderParams, Schema> = {
     command: string,
     argumentValues: stringRecord(string),
     launchContext: stringRecord(json),
+    launchType: { enum: ["userInitiated", "background"] },
+    fallbackText: string,
     bundleTimeoutMs: { type: "integer", minimum: 0, maximum: 2_147_483_647 },
     installDependencies: { type: "boolean" },
     prompts: { type: "boolean" },
@@ -249,6 +253,11 @@ export const EMBEDDER_PROTOCOL_SCHEMA: Schema = {
         ...["select", "focus", "toggle", "metadataAction"].map((type) =>
           envelope(["type", "id"], { type: { const: type }, id: string }),
         ),
+        envelope(["type", "id"], {
+          type: { const: "menuAction" },
+          id: string,
+          click: { enum: ["left-click", "right-click"] },
+        }),
         envelope(["type", "id", "value"], {
           type: { const: "setValue" },
           id: string,

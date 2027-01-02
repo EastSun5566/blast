@@ -143,6 +143,8 @@ const SAMPLE_PARAMS: Record<string, JsonValue> = {
     extension: "1",
     command: "index",
     argumentValues: { query: "a" },
+    launchType: "background",
+    fallbackText: "a",
     prompts: true,
   },
   "extension.configure": { extension: "1", command: "index", views: { platform: "Linux" } },
@@ -487,6 +489,8 @@ test("views launch options and every semantic input agree with boundary validati
     },
     { type: "toastAction", index: 0 },
     { type: "metadataAction", id: "tag" },
+    { type: "menuAction", id: "item" },
+    { type: "menuAction", id: "item", click: "right-click" },
     { type: "alert", confirm: true },
     { type: "alert", confirm: false, remember: true },
   ];

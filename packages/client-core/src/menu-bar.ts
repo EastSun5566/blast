@@ -1,6 +1,12 @@
 import type { SceneMessage, SceneNode } from "@blastlauncher/protocol";
 import { handler, handlerEvent, event, selectionId, text, type OutboundEvent } from "./nodes.ts";
-import { matchesShortcut, shortcutLabel, type KeyInput, type Platform } from "./shortcut.ts";
+import {
+  matchesShortcut,
+  shortcutKeys,
+  shortcutLabel,
+  type KeyInput,
+  type Platform,
+} from "./shortcut.ts";
 import { activeNode } from "./view.ts";
 import { iconFields, iconView, type IconFields, type IconOptions } from "./icons.ts";
 
@@ -100,6 +106,115 @@ export function menuRows(
   }
   level.children.forEach(visit);
   return rows;
+}
+
+/** What a native menu needs to show a shortcut; `key` is named as in `KeyInput`. */
+export type MenuKeys = { key: string; modifiers: string[] };
+
+/**
+ * One entry of the whole menu, for clients that fill a native menu instead of
+ * navigating `rows`. `menuAction` with an item's `id` clicks it.
+ */
+export type MenuEntry =
+  | ({
+      kind: "item";
+      id: string;
+      title: string;
+      subtitle: string;
+      tooltip: string;
+      iconLabel: string;
+      shortcut: string;
+      keys?: MenuKeys;
+      disabled: boolean;
+      /** Takes the item's place while Option is held. */
+      alternate?: MenuEntry;
+    } & IconFields)
+  | ({
+      kind: "submenu";
+      id: string;
+      title: string;
+      iconLabel: string;
+      disabled: boolean;
+      entries: MenuEntry[];
+    } & IconFields)
+  | { kind: "section"; id: string; title: string; entries: MenuEntry[] }
+  | { kind: "separator"; id: string };
+
+/** The whole menu under `node`, submenus included. */
+export function menuEntries(
+  node: SceneNode | undefined,
+  platform: Platform = "Linux",
+  icons: IconOptions = {},
+): MenuEntry[] {
+  const drawn = (icon: SceneNode["props"][string] | undefined) => {
+    const view = icon === undefined ? undefined : iconView(icon, icons);
+    return { iconLabel: view?.label ?? "", ...iconFields(view) };
+  };
+  const entry = (child: SceneNode): MenuEntry[] => {
+    const { id, props } = child;
+    switch (child.type) {
+      case "MenuBarExtra.Item": {
+        const slot = child.children.find((it) => it.type === "Slot");
+        const [alternate] = slot ? entries(slot) : [];
+        const keys = shortcutKeys(props.shortcut, platform);
+        return [
+          {
+            kind: "item",
+            id,
+            title: text(props.title),
+            subtitle: text(props.subtitle),
+            tooltip: text(props.tooltip),
+            ...drawn(props.icon),
+            shortcut: shortcutLabel(props.shortcut, platform),
+            ...(keys ? { keys } : {}),
+            disabled: !handler(props.onAction),
+            ...(alternate ? { alternate } : {}),
+          },
+        ];
+      }
+      case "MenuBarExtra.Submenu": {
+        const inside = entries(child);
+        return [
+          {
+            kind: "submenu",
+            id,
+            title: text(props.title),
+            ...drawn(props.icon),
+            disabled: inside.length === 0,
+            entries: inside,
+          },
+        ];
+      }
+      case "MenuBarExtra.Section": {
+        const inside = entries(child);
+        // Empty sections drop, like List sections do.
+        return inside.length
+          ? [{ kind: "section", id, title: text(props.title), entries: inside }]
+          : [];
+      }
+      case "MenuBarExtra.Separator":
+        return [{ kind: "separator", id }];
+      default:
+        return [];
+    }
+  };
+  const entries = (parent: SceneNode) => parent.children.flatMap(entry);
+  return node ? entries(node) : [];
+}
+
+/** The click on the item `id`, alternates included; nothing when it is disabled. */
+export function menuClick(
+  menu: SceneNode | undefined,
+  id: string,
+  click: "left-click" | "right-click" = "left-click",
+): OutboundEvent | undefined {
+  const queue = menu?.type === "MenuBarExtra" ? [...menu.children] : [];
+  for (let node = queue.shift(); node; node = queue.shift()) {
+    if (node.type === "MenuBarExtra.Item" && node.id === id)
+      return handlerEvent(node, node.props.onAction, [{ type: click }]);
+    queue.push(...node.children);
+  }
+  return;
 }
 
 /** The menu of the active view as rows, selection and loading state. */

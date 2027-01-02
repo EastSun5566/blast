@@ -151,6 +151,28 @@
           "type": "object",
           "properties": {
             "type": {
+              "const": "menuAction"
+            },
+            "id": {
+              "type": "string"
+            },
+            "click": {
+              "enum": [
+                "left-click",
+                "right-click"
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
               "const": "setValue"
             },
             "id": {
@@ -981,6 +1003,15 @@
               "additionalProperties": {
                 "$ref": "#/$defs/jsonValue"
               }
+            },
+            "launchType": {
+              "enum": [
+                "userInitiated",
+                "background"
+              ]
+            },
+            "fallbackText": {
+              "type": "string"
             },
             "bundleTimeoutMs": {
               "type": "integer",

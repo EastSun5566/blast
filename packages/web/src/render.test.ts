@@ -60,7 +60,9 @@ test("menu-bar markup includes title, sections, item details, submenu, disabled 
     menuBar: {
       title: "Modes",
       tooltip: "Open modes",
+      iconLabel: "",
       loading: false,
+      entries: [],
       path: [],
       selectedId: "run",
       rows: [

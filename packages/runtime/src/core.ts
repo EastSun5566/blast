@@ -123,7 +123,7 @@ export function startRuntime(options: RuntimeOptions): RuntimeController {
   function launchProps(command: InitCommand): LaunchProps {
     return {
       arguments: command.arguments ?? {},
-      launchType: LaunchType.UserInitiated,
+      launchType: command.launchType ?? LaunchType.UserInitiated,
       ...(command.draftValues === undefined
         ? {}
         : { draftValues: decodeFormValues(command.draftValues) }),

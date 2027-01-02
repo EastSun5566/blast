@@ -1,4 +1,5 @@
 import {
+  type CommandLaunchType,
   createLineDecoder,
   createScenePatchApplier,
   encodeMessage,
@@ -34,6 +35,8 @@ export type StartOptions = Omit<BundledCommand, "bundleMs"> & {
   argumentValues?: Record<string, string>;
   /** The `launchCommand` context, when another command started this one. */
   launchContext?: Record<string, JsonValue>;
+  /** What the command sees as `environment.launchType`. Default: `userInitiated`. */
+  launchType?: CommandLaunchType;
   fallbackText?: string;
   nodePath?: string;
   handshakeTimeoutMs?: number;
@@ -184,6 +187,7 @@ export async function startCommand(options: StartOptions): Promise<Session> {
       ...(options.argumentValues === undefined ? {} : { arguments: options.argumentValues }),
       ...(options.fallbackText === undefined ? {} : { fallbackText: options.fallbackText }),
       ...(options.launchContext === undefined ? {} : { launchContext: options.launchContext }),
+      ...(options.launchType === undefined ? {} : { launchType: options.launchType }),
       ...(draftValues === undefined ? {} : { draftValues }),
     },
     preferences: { ...options.preferenceDefaults, ...options.preferences },

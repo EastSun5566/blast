@@ -41,6 +41,7 @@ export type InitOptions = {
   environment?: InitEnvironment;
   arguments?: Record<string, string>;
   launchContext?: Record<string, JsonValue>;
+  launchType?: "userInitiated" | "background";
 };
 
 export function startRuntime() {
@@ -115,6 +116,7 @@ export function startRuntime() {
           ...(options.arguments === undefined ? {} : { arguments: options.arguments }),
           ...(options.fallbackText === undefined ? {} : { fallbackText: options.fallbackText }),
           ...(options.launchContext === undefined ? {} : { launchContext: options.launchContext }),
+          ...(options.launchType === undefined ? {} : { launchType: options.launchType }),
         },
         preferences: options.preferences ?? {},
         environment: options.environment ?? defaultEnvironment,

@@ -99,6 +99,12 @@ export function matchesShortcut(value: unknown, key: KeyInput, platform: Platfor
   );
 }
 
+/** The key and modifiers in the terms of `KeyInput`, such as `meta` for Command. */
+export function shortcutKeys(value: unknown, platform: Platform = "Linux") {
+  const resolved = resolve(value, platform);
+  return resolved && { key: resolved.key, modifiers: [...resolved.modifiers] };
+}
+
 const MAC_GLYPHS: Record<Modifier, string> = {
   ctrl: "⌃",
   option: "⌥",

@@ -1,4 +1,4 @@
-import type { JsonValue } from "./messages.ts";
+import type { CommandLaunchType, JsonValue } from "./messages.ts";
 
 export const EMBEDDER_PROTOCOL_VERSION = 2;
 export type EmbedderError = { code: string; message: string; data?: JsonValue };
@@ -35,6 +35,7 @@ export type EmbedderControllerInput =
     }
   | { type: "toastAction"; index: number }
   | { type: "metadataAction"; id: string }
+  | { type: "menuAction"; id: string; click?: "left-click" | "right-click" }
   | { type: "alert"; confirm: boolean; remember?: boolean };
 /** Opt-in to the client-core view model: `session.view` events next to scenes. */
 export type EmbedderViews = {
@@ -61,6 +62,10 @@ export type EmbedderParams = {
     command: string;
     argumentValues?: Record<string, string>;
     launchContext?: Record<string, JsonValue>;
+    /** What the command sees as `environment.launchType`. Default: `userInitiated`. */
+    launchType?: CommandLaunchType;
+    /** Text that the command may start its search or first field with. */
+    fallbackText?: string;
     bundleTimeoutMs?: number;
     installDependencies?: boolean;
     /**
@@ -157,6 +162,8 @@ const shapes: Record<keyof EmbedderParams, string[]> = {
     "command",
     "argumentValues?",
     "launchContext?",
+    "launchType?",
+    "fallbackText?",
     "bundleTimeoutMs?",
     "installDependencies?",
     "prompts?",
@@ -237,6 +244,7 @@ function valid(v: unknown): boolean {
             return typeof y === "number" && Number.isSafeInteger(y) && y >= 0 && y <= 2_147_483_647;
           if (key === "installDependencies" || key === "prompts") return typeof y === "boolean";
           if (key === "launchContext") return record(y, json);
+          if (key === "launchType") return y === "userInitiated" || y === "background";
           if (key === "scope") return y === "extension" || y === "command";
           if (key === "views") return viewsOptions(y);
           if (key === "input") return controllerInput(y);
@@ -270,26 +278,29 @@ function controllerInput(v: unknown): boolean {
                 ? ["type", "index"]
                 : v.type === "alert"
                   ? ["type", "confirm", "remember?"]
-                  : [
-                        "focusNext",
-                        "focusPrev",
-                        "optionChoose",
-                        "submit",
-                        "primary",
-                        "openActions",
-                        "closeActions",
-                        "back",
-                        "openDropdown",
-                        "chooseDropdown",
-                      ].includes(v.type as string)
-                    ? ["type"]
-                    : undefined;
+                  : v.type === "menuAction"
+                    ? ["type", "id", "click?"]
+                    : [
+                          "focusNext",
+                          "focusPrev",
+                          "optionChoose",
+                          "submit",
+                          "primary",
+                          "openActions",
+                          "closeActions",
+                          "back",
+                          "openDropdown",
+                          "chooseDropdown",
+                        ].includes(v.type as string)
+                      ? ["type"]
+                      : undefined;
   return (
     !!shape &&
     fields(v, shape, (key, value) => {
       if (key === "direction") return ["up", "down", "left", "right"].includes(value as string);
       if (key === "delta") return typeof value === "number" && Number.isFinite(value);
       if (key === "index") return typeof value === "number" && Number.isFinite(value);
+      if (key === "click") return value === "left-click" || value === "right-click";
       if (key === "confirm" || key === "remember") return typeof value === "boolean";
       if (key === "key")
         return (

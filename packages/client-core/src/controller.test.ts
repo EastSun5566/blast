@@ -510,6 +510,10 @@ test("menu-bar navigation: move, open a submenu, activate, back, and leave", () 
   expect(names(controller.input({ type: "primary" }))).toEqual(["two"]);
   controller.input({ type: "move", direction: "left" });
   expect(controller.view().menuBar?.path).toEqual([]);
+  // A native menu clicks by id, whichever level is open here.
+  expect(controller.view().menuBar?.entries).toHaveLength(2);
+  expect(names(controller.input({ type: "menuAction", id: "two" }))).toEqual(["two"]);
+  expect(controller.input({ type: "menuAction", id: "gone" }).events).toEqual([]);
   // Esc at the top level leaves the menu: pop when the navigation can, quit otherwise.
   expect(names(controller.input({ type: "back" }))).toEqual(["pop"]);
   const bare = createController({ platform: "Linux" });

@@ -21,9 +21,15 @@ export type ExtensionCommand = {
   preferences: Preference[];
   /** The command's own `icon` file name; absent when it uses the extension's. */
   icon?: string;
+  /** Seconds between background launches, for `no-view` and `menu-bar` commands. */
+  interval?: number;
+  /** The user has to enable the command first. */
+  disabledByDefault?: true;
 };
 export type ExtensionManifest = {
   name: string;
+  /** The `owner`, else the `author`: the first part of the extension's deeplinks. */
+  owner?: string;
   title: string;
   preferences: Preference[];
   commands: ExtensionCommand[];
@@ -46,8 +52,10 @@ export function parseManifest(value: unknown): ExtensionManifest {
   const name = string(manifest.name);
   if (!name) throw new Error('manifest needs a string "name"');
   if (!Array.isArray(manifest.commands)) throw new Error('manifest needs a "commands" array');
+  const owner = string(manifest.owner) || string(manifest.author);
   return {
     name,
+    ...(owner ? { owner } : {}),
     title: string(manifest.title) || name,
     preferences: parsePreferences(manifest.preferences),
     commands: manifest.commands.map(parseCommand),
@@ -64,6 +72,7 @@ function parseCommand(value: unknown, index: number): ExtensionCommand {
   const mode = command.mode === undefined ? "view" : command.mode;
   if (typeof mode !== "string" || !MODES.includes(mode as ExtensionMode))
     throw new Error(`command ${JSON.stringify(name)} has an unknown mode`);
+  const interval = mode === "view" ? undefined : parseInterval(command.interval);
   return {
     name,
     title: string(command.title) || name,
@@ -73,7 +82,18 @@ function parseCommand(value: unknown, index: number): ExtensionCommand {
     preferences: parsePreferences(command.preferences),
     arguments: Array.isArray(command.arguments) ? command.arguments.map(parseArgument) : [],
     ...(string(command.icon) ? { icon: string(command.icon) } : {}),
+    ...(interval === undefined ? {} : { interval }),
+    ...(command.disabledByDefault === true ? { disabledByDefault: true } : {}),
   };
+}
+
+const INTERVAL_UNITS = { s: 1, m: 60, h: 3600, d: 86_400 };
+
+/** `10m` in seconds. Raycast allows no less than 10 seconds. */
+function parseInterval(value: unknown): number | undefined {
+  const [, count, unit] = /^\s*(\d+)\s*([smhd])\s*$/.exec(string(value)) ?? [];
+  if (!count || !unit) return undefined;
+  return Math.max(10, Number(count) * INTERVAL_UNITS[unit as keyof typeof INTERVAL_UNITS]);
 }
 
 function parseArgument(value: unknown, index: number): ExtensionArgument {

@@ -38,7 +38,15 @@ import { loadMoreRequest } from "./pagination.ts";
 import { searchDispatch } from "./search.ts";
 import { feedbackState, TOAST_DURATION_MS } from "./feedback.ts";
 import { HUD_DURATION_MS } from "./hud.ts";
-import { menuBarStep, menuBarView, menuShortcut, type MenuBarAction } from "./menu-bar.ts";
+import {
+  menuBarStep,
+  menuBarView,
+  menuClick,
+  menuEntries,
+  menuShortcut,
+  type MenuBarAction,
+  type MenuEntry,
+} from "./menu-bar.ts";
 import { matchesShortcut, shortcutLabel, type KeyInput, type Platform } from "./shortcut.ts";
 
 // The whole Raycast client as one state machine. An embedder feeds it scenes
@@ -64,6 +72,8 @@ export type ControllerInput =
   | { type: "toastAction"; index: number }
   /** A click on a `clickable` metadata tag. */
   | { type: "metadataAction"; id: string }
+  /** A click on an item of `menuBar.entries`, wherever it is in the menu. */
+  | { type: "menuAction"; id: string; click?: "left-click" | "right-click" }
   | { type: "alert"; confirm: boolean; remember?: boolean };
 
 export type Effect = { type: "quit" } | { type: "schedule"; ms: number; token: string };
@@ -193,14 +203,20 @@ export type ControllerView = {
       dismiss: { title: string; style: string } | null;
     } | null;
   };
-  menuBar: {
-    title: string;
-    tooltip: string;
-    loading: boolean;
-    path: string[];
-    rows: MenuRowView[];
-    selectedId: string | null;
-  } | null;
+  menuBar:
+    | ({
+        title: string;
+        tooltip: string;
+        iconLabel: string;
+        loading: boolean;
+        /** The whole menu, for clients with native menus. */
+        entries: MenuEntry[];
+        /** The open level, for clients that navigate. */
+        path: string[];
+        rows: MenuRowView[];
+        selectedId: string | null;
+      } & IconFields)
+    | null;
   form: { items: FormItemView[]; fields: FormFieldView[]; focusId: string | null } | null;
   requests: {
     quit: boolean;
@@ -774,6 +790,9 @@ export function createController(options: ControllerOptions): Controller {
         const toast = toastVisible && feedback.toast?.actions[action.index];
         return toast ? run(out, toast.node) : undefined;
       }
+      case "menuAction":
+        if (feedback.alert) return;
+        return send(out, menuClick(view.list, action.id, action.click));
       case "metadataAction":
         return level === "base"
           ? send(out, event(metadataTag(view.detailNode, action.id), "onAction"))
@@ -856,6 +875,8 @@ export function createController(options: ControllerOptions): Controller {
     const actions = panelState(list);
     const dropdown = dropdownState(list);
     const bar = menuBarView(current, { path: menuPath, selectedId }, platform, icons);
+    const barIcon =
+      bar.menu?.props.icon === undefined ? undefined : iconView(bar.menu.props.icon, icons);
     const primaryNode = list.primary;
     let breadcrumb: string[] = [];
     if (panel?.length) {
@@ -983,7 +1004,10 @@ export function createController(options: ControllerOptions): Controller {
         ? {
             title: bar.title,
             tooltip: bar.tooltip,
+            iconLabel: barIcon?.label ?? "",
+            ...iconFields(barIcon),
             loading: bar.isLoading,
+            entries: menuEntries(bar.menu, platform, icons),
             path: bar.path,
             selectedId: bar.selected ? selectionId(bar.selected.node) : null,
             rows: bar.rows.map((row) => ({

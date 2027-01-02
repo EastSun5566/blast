@@ -173,6 +173,7 @@ test("launch props carry manifest arguments and the launch context", async () =>
     fallbackText: "unmatched query",
     arguments: { query: "raycast", option: "one" },
     launchContext: { from: "launcher", nested: { deep: true } },
+    launchType: "background",
   });
   expect(await runtime.next("ready")).toEqual({ type: "ready", protocol: 1 });
   expect(await runtime.next("log")).toEqual({ type: "log", level: "info", message: "raw" });
@@ -180,7 +181,7 @@ test("launch props carry manifest arguments and the launch context", async () =>
   expect(JSON.parse(reported.message).props).toEqual({
     fallbackText: "unmatched query",
     arguments: { query: "raycast", option: "one" },
-    launchType: "userInitiated",
+    launchType: "background",
     launchContext: { from: "launcher", nested: { deep: true } },
   });
   // Drafts stay absent when no draft was supplied.

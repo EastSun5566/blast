@@ -71,7 +71,7 @@ Text clients can print the flat fields; graphical ones draw the parts:
 
 Show a `date` relative to now. Colors are names (`red`, `secondary-text`) or CSS
 colors. Clicking a `clickable` metadata tag sends `{"type":"metadataAction","id":…}`.
-Actions may carry `style: "destructive"`.
+Actions may carry `style: "destructive"`. Menus and schedules: [menu-bar.md](menu-bar.md).
 
 ### Client rules
 

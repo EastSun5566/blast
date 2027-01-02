@@ -21,6 +21,7 @@ const command: InitCommand = {
   mode: "view",
   arguments: { query: "raycast", option: "one" },
   launchContext: { from: "test", depth: 2 },
+  launchType: "background",
   draftValues: { name: "Ada", tags: ["work"] },
 };
 
@@ -180,6 +181,7 @@ test("argument values and launch context are optional and survive the wire", () 
       mode: "view",
       arguments: { query: "raycast", option: "one" },
       launchContext: { from: "test", depth: 2 },
+      launchType: "background",
       draftValues: { name: "Ada", tags: ["work"] },
     },
   );
@@ -253,6 +255,11 @@ test("rejections name the failing field path", () => {
       "init with an array launch context",
       { ...init, command: { ...command, launchContext: [1] } },
       "command.launchContext: expected object",
+    ],
+    [
+      "init with an unknown launch type",
+      { ...init, command: { ...command, launchType: "later" } },
+      'command.launchType: expected one of "userInitiated" | "background"',
     ],
     [
       "init with a non-JSON launch context value",
