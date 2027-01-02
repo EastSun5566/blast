@@ -37,7 +37,9 @@ Verify: PASS (format ok, lint ok, typecheck ok, compat ok, protocol ok, mac-fixt
 Done:
 - `packages/host/src/swift-modules.ts`, used by the bundler, `dependencies` and launches.
 - `swiftBuilder` in the handle's options replaces Xcode, as the tests do.
+- On a Mac, `menubar-calendar` and `kill-process` of the catalog build and open.
 Not done / risks:
+- Nobody saw a Swift function answer yet: in CI macOS waits for a permission.
 - A first build takes minutes, because every package compiles swift-syntax.
 - 13 Swift packages without the plugins are built by their own scripts, not here.
 - Needs a review by someone else.
