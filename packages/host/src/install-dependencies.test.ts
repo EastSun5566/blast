@@ -16,6 +16,7 @@ import {
   MissingDependencyError,
   startCommand,
 } from "./index.ts";
+import { npmCommand } from "./npm-command.ts";
 import { waitForScene } from "./test-helper.ts";
 
 const directories: string[] = [];
@@ -134,13 +135,18 @@ for (const version of [1, 2, 3]) {
     const result = await installExtensionDependencies({
       ...options,
       installer: (request) => {
-        expect(request.command).toBe(process.platform === "win32" ? "npm.cmd" : "npm");
+        const npm = npmCommand();
+        expect([request.command, ...request.args.slice(0, npm.args.length + 1)]).toEqual([
+          npm.command,
+          ...npm.args,
+          "install",
+        ]);
         return npmDependencyInstaller({
           ...request,
           command: "node",
           args: [
             fileURLToPath(new URL("../../../fixtures/host/fake-npm.js", import.meta.url)),
-            ...request.args,
+            ...request.args.slice(npm.args.length),
           ],
         });
       },

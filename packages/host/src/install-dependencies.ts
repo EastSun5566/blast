@@ -4,6 +4,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { loadSharedDependencies, type SharedDependencyLoader } from "./dependencies.ts";
 import { valid } from "semver";
+import { npmCommand } from "./npm-command.ts";
 import { requiredPeerAdditions, supplied } from "./install-peers.ts";
 import { defaultDataDir } from "./storage.ts";
 
@@ -229,10 +230,12 @@ export async function installExtensionDependencies(
       if (lock.dependencies) stripSuppliedDependencies(lock.dependencies);
       await writeFile(join(input.directory, "package-lock.json"), JSON.stringify(lock, null, 2));
     }
+    const npm = npmCommand();
     const install = () =>
       (options.installer ?? npmDependencyInstaller)({
-        command: process.platform === "win32" ? "npm.cmd" : "npm",
+        command: npm.command,
         args: [
+          ...npm.args,
           "install",
           "--omit=dev",
           "--omit=peer",

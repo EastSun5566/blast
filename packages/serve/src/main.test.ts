@@ -31,8 +31,17 @@ test("an embedder that is gone is no crash", async () => {
   const c = await client();
   await c.hello();
   c.child.stdout.destroy();
-  c.send({ type: "request", id: "late", method: "session.event", params: { session: "no" } });
-  expect(await c.exited).toBe(0);
+  c.child.stdin.on("error", () => {});
+  // The pipe may close only after the first answer was written into it.
+  const asking = setInterval(
+    () => c.send({ type: "request", id: "late", method: "session.event", params: {} }),
+    20,
+  );
+  try {
+    expect(await c.exited).toBe(0);
+  } finally {
+    clearInterval(asking);
+  }
 });
 
 test("welcome reports the running serve package version", async () => {
