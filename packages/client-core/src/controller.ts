@@ -748,7 +748,13 @@ export function createController(options: ControllerOptions): Controller {
       case "move":
         return move(out, action.direction);
       case "select": {
-        if (level !== "base" || isMenu(view)) return;
+        if (level === "menu") {
+          const { items } = menuBarView(current, { path: menuPath, selectedId }, platform);
+          const row = items.find((item) => item.node.id === action.id);
+          if (row) selectedId = selectionId(row.node);
+          return;
+        }
+        if (level !== "base") return;
         if (view.itemIndexBySelectionId.has(action.id)) choose(out, view, action.id);
         return;
       }

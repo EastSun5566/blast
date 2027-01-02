@@ -27,6 +27,14 @@ test("handshake, version mismatch and malformed-line recovery", async () => {
   expect(await mismatch.exited).toBe(2);
 });
 
+test("an embedder that is gone is no crash", async () => {
+  const c = await client();
+  await c.hello();
+  c.child.stdout.destroy();
+  c.send({ type: "request", id: "late", method: "session.event", params: { session: "no" } });
+  expect(await c.exited).toBe(0);
+});
+
 test("welcome reports the running serve package version", async () => {
   const c = await client();
   const welcome = await c.hello();

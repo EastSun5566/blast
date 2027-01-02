@@ -40,6 +40,8 @@ Branch/commit: feat/dazzling-brahmagupta-nhx6k6
 Verify: PASS (format ok, lint ok, typecheck ok, compat ok, protocol ok, mac-fixtures ok, workflow ok, test ok)
 Done:
 - Protocol (additive), host, runtime and client-core as above; docs/menu-bar.md.
+- `select` works in a menu drawn as a list; `blast serve` ends without a crash when
+  its client is gone.
 - Tests from the wire to a real command in `packages/serve/src/views.test.ts`.
 Not done / risks:
 - The reference clients still navigate menus level by level and schedule nothing.

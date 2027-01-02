@@ -632,5 +632,10 @@ export function serve(args: string[]): Promise<number> {
     if (size && !oversized) protocolError("Unterminated line");
     void stop();
   });
+  // EPIPE means the embedder is gone: still end the extensions, without a crash.
+  process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+    if (error.code !== "EPIPE") throw error;
+    void stop();
+  });
   return done;
 }

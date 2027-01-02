@@ -510,6 +510,10 @@ test("menu-bar navigation: move, open a submenu, activate, back, and leave", () 
   expect(names(controller.input({ type: "primary" }))).toEqual(["two"]);
   controller.input({ type: "move", direction: "left" });
   expect(controller.view().menuBar?.path).toEqual([]);
+  controller.input({ type: "select", id: "sub" });
+  controller.input({ type: "select", id: "gone" });
+  expect(controller.view().menuBar?.selectedId).toBe("sub");
+  controller.input({ type: "select", id: "one" });
   // A native menu clicks by id, whichever level is open here.
   expect(controller.view().menuBar?.entries).toHaveLength(2);
   expect(names(controller.input({ type: "menuAction", id: "two" }))).toEqual(["two"]);
