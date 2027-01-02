@@ -7,6 +7,7 @@ import {
   mkdir,
   readdir,
   readFile,
+  realpath,
   rm,
   stat,
   writeFile,
@@ -40,13 +41,17 @@ const run = promisify(execFile);
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
 const optional = (path: string) => readFile(path, "utf8").catch(() => undefined);
 
-function extensionRoot(extensionDir: string, dataDir: string): string {
-  return resolve(dataDir, "swift", digest(resolve(extensionDir)).slice(0, 16));
+// By real paths, because esbuild follows links and whoever builds may not: on
+// macOS the directory for temporary files is behind one.
+const real = (path: string) => realpath(path).catch(() => resolve(path));
+
+async function extensionRoot(extensionDir: string, dataDir: string): Promise<string> {
+  return resolve(dataDir, "swift", digest(await real(extensionDir)).slice(0, 16));
 }
 
-function moduleRoot({ extensionDir, packageDir, dataDir }: Location): string {
-  const name = digest(relative(resolve(extensionDir), resolve(packageDir))).slice(0, 16);
-  return join(extensionRoot(extensionDir, dataDir), name);
+async function moduleRoot({ extensionDir, packageDir, dataDir }: Location): Promise<string> {
+  const name = digest(relative(await real(extensionDir), await real(packageDir))).slice(0, 16);
+  return join(await extensionRoot(extensionDir, dataDir), name);
 }
 
 /** The files that a build depends on; not hidden ones such as `.build`. */
@@ -73,7 +78,7 @@ async function sourceKey(packageDir: string): Promise<string> {
 export async function readSwiftModule(
   location: Location,
 ): Promise<{ module: SwiftModule } | { error: string } | undefined> {
-  const root = moduleRoot(location);
+  const root = await moduleRoot(location);
   const key = await optional(join(root, "key"));
   if (key === undefined || key !== (await sourceKey(location.packageDir).catch(() => undefined)))
     return;
@@ -85,7 +90,7 @@ export async function readSwiftModule(
 
 /** Changes whenever a package of the extension is built, for the bundle cache. */
 export async function swiftModulesState(extensionDir: string, dataDir: string): Promise<string> {
-  const root = extensionRoot(extensionDir, dataDir);
+  const root = await extensionRoot(extensionDir, dataDir);
   const names = await readdir(root).catch(() => []);
   const keys = names.toSorted().map((name) => optional(join(root, name, "key")));
   return (await Promise.all(keys)).join();
@@ -105,7 +110,7 @@ export async function buildSwiftModule(
   const known = await readSwiftModule(options);
   if (known && ("module" in known || !options.retry)) return;
   const { packageDir, builder, onLog } = options;
-  const root = moduleRoot(options);
+  const root = await moduleRoot(options);
   const key = await sourceKey(packageDir);
   const source = join(root, "source", basename(packageDir));
   const scratch = join(root, "scratch");

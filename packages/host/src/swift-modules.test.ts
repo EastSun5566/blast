@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { chmod, mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { createExtensionHandle } from "./extension.ts";
@@ -57,7 +57,9 @@ async function report(handle: ReturnType<typeof createExtensionHandle>, install 
 }
 
 test("a Swift package is built once per version of its sources, and commands call it", async () => {
-  const root = await files(extension("one"));
+  // Behind a link, as all temporary files on macOS are.
+  const root = join(await files({}), "link");
+  await symlink(await files(extension("one")), root);
   const dataDir = await files({});
   const builds: string[][] = [];
   const swiftBuilder: SwiftBuilder = async ({ source, scratch }) => {
